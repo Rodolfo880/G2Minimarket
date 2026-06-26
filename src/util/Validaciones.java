@@ -47,7 +47,7 @@ public class Validaciones {
     }
 
     public static boolean fechaValida(String fecha) {
-        return fecha.matches("\\d{4}-\\d{2}-\\d{2}");
+        return fecha.matches("\\d{2}/\\d{2}/\\d{4}");
     }
 
     public static boolean horaValida(String hora) {

@@ -6,8 +6,8 @@ package Main;
 
 import vista.Login;
 import javax.swing.SwingUtilities;
-import conexion.ConexionBD;
-import java.sql.Connection;
+//import conexion.ConexionBD;
+//import java.sql.Connection;
 /**
  *
  * @author UCF20429
@@ -23,13 +23,13 @@ public class Pooooo {
             Login login = new Login();
             login.setVisible(true);
         });
-        
+        /*
+        //Probar conexion con base de datos 
         Connection cn = ConexionBD.conectar();
-
         if (cn != null) {
             System.out.println("Conectado correctamente");
         } else {
             System.out.println("No se pudo conectar");
-        }
+        }*/
     }
 }
