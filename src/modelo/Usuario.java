@@ -18,11 +18,9 @@ public class Usuario {
     // Relación con Empleado
     private Empleado empleado;
 
-    // Constructor vacío
     public Usuario() {
     }
 
-    // Constructor con parámetros
     public Usuario(int idUsuario,
                    String nombreUsuario,
                    String contrasena,
@@ -37,8 +35,6 @@ public class Usuario {
         this.estado = estado;
         this.empleado = empleado;
     }
-
-    // Getters y Setters
 
     public int getIdUsuario() {
         return idUsuario;
@@ -86,5 +82,22 @@ public class Usuario {
 
     public void setEmpleado(Empleado empleado) {
         this.empleado = empleado;
+    }
+
+    public boolean esAdministrador() {
+        return rol != null && rol.equalsIgnoreCase("Administrador");
+    }
+
+    public boolean esCajero() {
+        return rol != null && rol.equalsIgnoreCase("Cajero");
+    }
+
+    public boolean estaActivo() {
+        return estado;
+    }
+
+    @Override
+    public String toString() {
+        return nombreUsuario;
     }
 }

@@ -12,6 +12,7 @@ import java.util.Date;
  * @author UCF20429
  */
 public class Venta {
+
     private int idVenta;
     private Date fecha;
     private String hora;
@@ -19,6 +20,7 @@ public class Venta {
     private double igv;
     private double total;
 
+    // Relaciones
     private Cliente cliente;
     private Empleado empleado;
     private ArrayList<DetalleVenta> detallesVenta;
@@ -27,9 +29,14 @@ public class Venta {
         detallesVenta = new ArrayList<>();
     }
 
-    public Venta(int idVenta, Date fecha, String hora,
-                 double subtotal, double igv, double total,
-                 Cliente cliente, Empleado empleado,
+    public Venta(int idVenta,
+                 Date fecha,
+                 String hora,
+                 double subtotal,
+                 double igv,
+                 double total,
+                 Cliente cliente,
+                 Empleado empleado,
                  ArrayList<DetalleVenta> detallesVenta) {
 
         this.idVenta = idVenta;
@@ -113,5 +120,37 @@ public class Venta {
 
     public void setDetallesVenta(ArrayList<DetalleVenta> detallesVenta) {
         this.detallesVenta = detallesVenta;
+    }
+    
+    //metodos
+    public void agregarDetalle(DetalleVenta detalle) {
+        detallesVenta.add(detalle);
+        calcularTotales();
+    }
+
+    public void eliminarDetalle(DetalleVenta detalle) {
+        detallesVenta.remove(detalle);
+        calcularTotales();
+    }
+
+    public void calcularTotales() {
+
+        subtotal = 0;
+
+        for (DetalleVenta detalle : detallesVenta) {
+            subtotal += detalle.getSubtotal();
+        }
+
+        igv = subtotal * 0.18;
+        total = subtotal + igv;
+    }
+
+    public int cantidadProductos() {
+        return detallesVenta.size();
+    }
+
+    @Override
+    public String toString() {
+        return "Venta N° " + idVenta;
     }
 }

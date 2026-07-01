@@ -8,6 +8,7 @@ import util.Validaciones;
 
 import controlador.ControladorProducto;
 import controlador.ControladorCategoria;
+import controlador.ControladorInventario;
 import modelo.Producto;
 import modelo.Categoria;
 import java.util.List;
@@ -24,6 +25,9 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import modelo.Inventario;
+import util.Iconos;
+import util.Mensajes;
 
 /**
  *
@@ -32,6 +36,8 @@ import javax.swing.table.DefaultTableModel;
 public class FrmProducto extends JInternalFrame{
     private ControladorProducto controlador = new ControladorProducto();
     private ControladorCategoria controladorCategoria = new ControladorCategoria();
+    private ControladorInventario controladorInventario = new ControladorInventario();
+   
     private List<Categoria> listaCategorias;
 
     private JLabel lblTitulo, lblIdProducto, lblCodigo, lblNombre, lblMarca;
@@ -50,6 +56,8 @@ public class FrmProducto extends JInternalFrame{
     private DefaultTableModel modeloTabla;
     private JScrollPane scrollTabla;
 
+    private JLabel lblListaProductos;
+    
     public FrmProducto() {
         iniciarComponentes();
            cargarCategorias();
@@ -58,7 +66,6 @@ public class FrmProducto extends JInternalFrame{
 
     private void iniciarComponentes() {
         setTitle("Gestión de Productos");
-        setSize(1050, 650);
         setClosable(true);
         setIconifiable(false);
         setMaximizable(false);
@@ -70,84 +77,101 @@ public class FrmProducto extends JInternalFrame{
 
         lblTitulo = new JLabel("GESTIÓN DE PRODUCTOS");
         lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
-        lblTitulo.setBounds(390, 15, 320, 30);
+        lblTitulo.setBounds(400, 20, 400, 35);
+        setSize(1200, 700);
+        setClosable(true);
+        setIconifiable(false);
+        setMaximizable(false);
+        setResizable(false);
 
         lblIdProducto = new JLabel("ID Producto:");
-        lblIdProducto.setBounds(30, 70, 120, 25);
+        lblIdProducto.setBounds(70, 80, 120, 25);
         txtIdProducto = new JTextField();
-        txtIdProducto.setBounds(160, 70, 170, 25);
+        txtIdProducto.setBounds(180, 80, 140, 25);
+        txtIdProducto.setBackground(Color.WHITE);
+        txtIdProducto.setEditable(false);
 
         lblCodigo = new JLabel("Código:");
-        lblCodigo.setBounds(370, 70, 120, 25);
+        lblCodigo.setBounds(360, 80, 90, 25);
         txtCodigo = new JTextField();
-        txtCodigo.setBounds(490, 70, 180, 25);
+        txtCodigo.setBounds(440, 80, 180, 25);
 
         lblCategoria = new JLabel("Categoría:");
-        lblCategoria.setBounds(700, 70, 120, 25);
+        lblCategoria.setBounds(660, 80, 100, 25);
         cboCategoria = new JComboBox<>();
         cboCategoria.addItem("Seleccione");
-        cboCategoria.addItem("Abarrotes");
-        cboCategoria.addItem("Bebidas");
-        cboCategoria.addItem("Limpieza");
-        cboCategoria.addItem("Lácteos");
-        cboCategoria.addItem("Golosinas");
-        cboCategoria.setBounds(820, 70, 180, 25);
+        cboCategoria.setBounds(760, 80, 270, 25);
 
         lblNombre = new JLabel("Nombre:");
-        lblNombre.setBounds(30, 110, 120, 25);
+        lblNombre.setBounds(70, 125, 120, 25);
         txtNombre = new JTextField();
-        txtNombre.setBounds(160, 110, 250, 25);
+        txtNombre.setBounds(180, 125, 250, 25);
 
         lblMarca = new JLabel("Marca:");
-        lblMarca.setBounds(440, 110, 120, 25);
+        lblMarca.setBounds(470, 125, 80, 25);
         txtMarca = new JTextField();
-        txtMarca.setBounds(560, 110, 180, 25);
+        txtMarca.setBounds(550, 125, 200, 25);
 
         lblPrecioCompra = new JLabel("Precio Compra:");
-        lblPrecioCompra.setBounds(30, 150, 120, 25);
+        lblPrecioCompra.setBounds(70, 170, 120, 25);
         txtPrecioCompra = new JTextField();
-        txtPrecioCompra.setBounds(160, 150, 180, 25);
+        txtPrecioCompra.setBounds(190, 170, 150, 25);
 
         lblPrecioVenta = new JLabel("Precio Venta:");
-        lblPrecioVenta.setBounds(370, 150, 120, 25);
+        lblPrecioVenta.setBounds(380, 170, 120, 25);
         txtPrecioVenta = new JTextField();
-        txtPrecioVenta.setBounds(490, 150, 180, 25);
+        txtPrecioVenta.setBounds(500, 170, 150, 25);
 
         lblStock = new JLabel("Stock:");
-        lblStock.setBounds(700, 150, 120, 25);
         txtStock = new JTextField();
-        txtStock.setBounds(820, 150, 180, 25);
+        lblStock.setBounds(690, 170, 80, 25);
+        txtStock.setBounds(760, 170, 120, 25);
 
         lblStockMinimo = new JLabel("Stock Mínimo:");
-        lblStockMinimo.setBounds(30, 190, 120, 25);
+        lblStockMinimo.setBounds(70, 215, 120, 25);
         txtStockMinimo = new JTextField();
-        txtStockMinimo.setBounds(160, 190, 180, 25);
+        txtStockMinimo.setBounds(190, 215, 150, 25);
 
         lblEstado = new JLabel("Estado:");
-        lblEstado.setBounds(370, 190, 120, 25);
+        lblEstado.setBounds(380, 215, 100, 25);
         cboEstado = new JComboBox<>();
         cboEstado.addItem("Activo");
         cboEstado.addItem("Inactivo");
-        cboEstado.setBounds(490, 190, 180, 25);
+        cboEstado.setBounds(500, 215, 150, 25);
 
+        //botones
         btnRegistrar = new JButton("Registrar");
-        btnRegistrar.setBounds(230, 250, 110, 30);
+        btnRegistrar.setBounds(170, 275, 125, 35);
 
         btnActualizar = new JButton("Actualizar");
-        btnActualizar.setBounds(350, 250, 110, 30);
+        btnActualizar.setBounds(310, 275, 125, 35);
 
         btnEliminar = new JButton("Eliminar");
-        btnEliminar.setBounds(470, 250, 110, 30);
+        btnEliminar.setBounds(450, 275, 125, 35);
 
         btnBuscar = new JButton("Buscar");
-        btnBuscar.setBounds(590, 250, 110, 30);
+        btnBuscar.setBounds(590, 275, 125, 35);
 
         btnListar = new JButton("Listar");
-        btnListar.setBounds(710, 250, 90, 30);
+        btnListar.setBounds(730, 275, 125, 35);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(810, 250, 100, 30);
+        btnLimpiar.setBounds(870, 275, 125, 35);
 
+        //Cargar iconos
+        btnRegistrar.setIcon(Iconos.cargar("/imagenes/registrar.png", 20, 20));
+        btnActualizar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
+        btnEliminar.setIcon(Iconos.cargar("/imagenes/eliminar.png", 20, 20));
+        btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
+        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
+        
+        
+        lblListaProductos = new JLabel("LISTADO DE PRODUCTOS");
+        lblListaProductos.setFont(new Font("Arial", Font.BOLD, 14));
+        lblListaProductos.setBounds(80, 330, 250, 25);
+        
+        
         modeloTabla = new DefaultTableModel();
         modeloTabla.addColumn("ID");
         modeloTabla.addColumn("Código");
@@ -161,8 +185,16 @@ public class FrmProducto extends JInternalFrame{
         modeloTabla.addColumn("Estado");
 
         tablaProducto = new JTable(modeloTabla);
+        tablaProducto.setRowHeight(25);
+        tablaProducto.getTableHeader().setReorderingAllowed(false);
+        tablaProducto.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tablaProducto.setFillsViewportHeight(true);
+        tablaProducto.setGridColor(new Color(220, 220, 220));
+        tablaProducto.setShowGrid(true);
+        tablaProducto.setAutoCreateRowSorter(true);
+        tablaProducto.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
         scrollTabla = new JScrollPane(tablaProducto);
-        scrollTabla.setBounds(30, 320, 990, 270);
+        scrollTabla.setBounds(80, 360, 980, 230);
 
         btnRegistrar.addActionListener(e -> registrar());
         btnActualizar.addActionListener(e -> actualizar());
@@ -202,6 +234,7 @@ public class FrmProducto extends JInternalFrame{
 
         panel.add(scrollTabla);
 
+        panel.add(lblListaProductos);
         add(panel);
     }
     
@@ -253,12 +286,35 @@ public class FrmProducto extends JInternalFrame{
             }
 
             if (controlador.registrarProducto(pro)) {
-                JOptionPane.showMessageDialog(this, "Producto registrado correctamente");
-                listar();
-                limpiar();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo registrar el producto");
+
+            // Buscar el producto recién registrado para obtener su ID
+            Producto productoRegistrado = controlador.buscarPorCodigo(pro.getCodigo());
+    
+            if (productoRegistrado != null) {
+
+                Inventario inv = new Inventario();
+                inv.setStockActual(productoRegistrado.getStock());
+                inv.setStockMinimo(productoRegistrado.getStockMinimo());
+                inv.setUbicacion("Almacén");
+                inv.setFechaActualizacion(new java.util.Date());
+                inv.verificarStock();
+
+                controladorInventario.registrarInventario(inv, productoRegistrado.getIdProducto());
+                boolean ok = controladorInventario.registrarInventario(
+                inv,
+                productoRegistrado.getIdProducto());
+                if(!ok){
+                    Mensajes.error(this,"No se pudo registrar el inventario.");
+                }
             }
+
+            JOptionPane.showMessageDialog(this, "Producto registrado correctamente");
+            listar();
+            limpiar();
+
+        } else {
+            JOptionPane.showMessageDialog(this, "No se pudo registrar el producto");
+        }
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Revise los datos ingresados");
@@ -279,6 +335,17 @@ public class FrmProducto extends JInternalFrame{
             pro.setIdProducto(Integer.parseInt(txtIdProducto.getText().trim()));
 
             if (controlador.actualizarProducto(pro)) {
+                
+                Inventario inv = controladorInventario.buscarPorProducto(pro.getIdProducto());
+
+                if (inv != null) {
+                    inv.setStockActual(pro.getStock());
+                    inv.setStockMinimo(pro.getStockMinimo());
+                    inv.setFechaActualizacion(new java.util.Date());
+                    inv.verificarStock();
+                    controladorInventario.actualizarInventario(inv, pro.getIdProducto());
+                }
+                
                 JOptionPane.showMessageDialog(this, "Producto actualizado correctamente");
                 listar();
                 limpiar();
@@ -295,7 +362,7 @@ public class FrmProducto extends JInternalFrame{
     private boolean validarCampos() {
 
         if (Validaciones.estaVacio(txtCodigo.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el código del producto");
+            Mensajes.advertencia(this, "Ingrese el código del producto");
             txtCodigo.requestFocus();
             return false;
         }
@@ -393,27 +460,25 @@ public class FrmProducto extends JInternalFrame{
      
     private void eliminar() {
         if (txtIdProducto.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Busque primero un producto");
+            JOptionPane.showMessageDialog(this, "Primero busque el producto que desea eliminar.");
             return;
         }
 
-        int op = JOptionPane.showConfirmDialog(
-                this,
-            "¿Desea eliminar este producto?",
-            "Confirmar",
-            JOptionPane.YES_NO_OPTION
-        );
+        if (!Mensajes.confirmar(this,
+            "¿Está seguro de eliminar este producto?")) {
+            return;
+        }
 
-        if (op == JOptionPane.YES_OPTION) {
-            int id = Integer.parseInt(txtIdProducto.getText().trim());
+        int id = Integer.parseInt(txtIdProducto.getText().trim());
 
-            if (controlador.eliminarProducto(id)) {
-                JOptionPane.showMessageDialog(this, "Producto eliminado correctamente");
-                listar();
-                limpiar();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo eliminar el producto");
-            }
+        if (controlador.eliminarProducto(id)) {
+        
+            Mensajes.exito(this,"Producto eliminado correctamente.");    
+            listar();
+            limpiar();
+
+        } else {
+            Mensajes.error(this,"No se pudo eliminar el producto.");
         }
     }
 
@@ -442,7 +507,9 @@ public class FrmProducto extends JInternalFrame{
             if (pro.getCategoria() != null) {
                 cboCategoria.setSelectedItem(pro.getCategoria().getNombre());
             }
-
+            txtCodigo.setEditable(false);
+            btnRegistrar.setEnabled(false);
+            btnActualizar.setEnabled(true);
         } else {
             JOptionPane.showMessageDialog(this, "Producto no encontrado");
         }
@@ -485,5 +552,8 @@ public class FrmProducto extends JInternalFrame{
 
         cboEstado.setSelectedIndex(0);
         txtCodigo.requestFocus();
+        txtCodigo.setEditable(true);
+        btnRegistrar.setEnabled(true);
+        btnActualizar.setEnabled(true);
     }    
 }

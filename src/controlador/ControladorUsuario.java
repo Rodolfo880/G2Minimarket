@@ -14,19 +14,20 @@ import modelo.Usuario;
  */
 public class ControladorUsuario {
     private UsuarioDAO usuarioDAO;
-
     public ControladorUsuario() {
         usuarioDAO = new UsuarioDAO();
     }
 
     public boolean registrarUsuario(Usuario usuario) {
+        if (usuario == null || usuario.getEmpleado() == null) {
+            return false;
+        }
+
         if (usuarioDAO.existeUsuario(usuario.getNombreUsuario())) {
-            System.out.println("El nombre de usuario ya existe.");
             return false;
         }
 
         if (usuarioDAO.existeEmpleadoUsuario(usuario.getEmpleado().getIdPersona())) {
-            System.out.println("El empleado ya tiene un usuario registrado.");
             return false;
         }
 
@@ -34,15 +35,29 @@ public class ControladorUsuario {
     }
 
     public boolean actualizarUsuario(Usuario usuario) {
+        if (usuario == null || usuario.getIdUsuario() <= 0 || usuario.getEmpleado() == null) {
+            return false;
+        }
+
         return usuarioDAO.actualizar(usuario);
     }
 
     public boolean eliminarUsuario(int idUsuario) {
+
+        if (idUsuario <= 0) {
+            return false;
+        }
+
         return usuarioDAO.eliminar(idUsuario);
     }
 
     public Usuario buscarPorUsuario(String nombreUsuario) {
-        return usuarioDAO.buscarPorUsuario(nombreUsuario);
+
+        if (nombreUsuario == null || nombreUsuario.trim().isEmpty()) {
+            return null;
+        }
+
+        return usuarioDAO.buscarPorUsuario(nombreUsuario.trim());
     }
 
     public List<Usuario> listarUsuarios() {
@@ -50,14 +65,33 @@ public class ControladorUsuario {
     }
 
     public boolean validarLogin(String usuario, String contrasena) {
-        return usuarioDAO.validarLogin(usuario, contrasena);
+
+        if (usuario == null || usuario.trim().isEmpty()) {
+            return false;
+        }
+
+        if (contrasena == null || contrasena.trim().isEmpty()) {
+            return false;
+        }
+
+        return usuarioDAO.validarLogin(usuario.trim(), contrasena.trim());
     }
 
     public boolean existeUsuario(String nombreUsuario) {
-        return usuarioDAO.existeUsuario(nombreUsuario);
+
+        if (nombreUsuario == null || nombreUsuario.trim().isEmpty()) {
+            return false;
+        }
+
+        return usuarioDAO.existeUsuario(nombreUsuario.trim());
     }
-    
+
     public boolean existeEmpleadoUsuario(int idPersona) {
-       return usuarioDAO.existeEmpleadoUsuario(idPersona);
+
+        if (idPersona <= 0) {
+            return false;
+        }
+
+        return usuarioDAO.existeEmpleadoUsuario(idPersona);
     }
 }

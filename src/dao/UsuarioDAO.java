@@ -162,6 +162,9 @@ public class UsuarioDAO {
                 usu.setEstado(rs.getBoolean("estado"));
                 usu.setEmpleado(emp);
 
+                
+                rs.close();
+                ps.close();
                 ConexionBD.cerrar(cn);
                 return usu;
             }
@@ -200,6 +203,8 @@ public class UsuarioDAO {
                 return valido;
             }
 
+            rs.close();
+            ps.close();
             ConexionBD.cerrar(cn);
 
         } catch (SQLException e) {
@@ -261,6 +266,8 @@ public class UsuarioDAO {
                 lista.add(usu);
             }
 
+            rs.close();
+            ps.close();
             ConexionBD.cerrar(cn);
 
         } catch (SQLException e) {
@@ -288,6 +295,8 @@ public class UsuarioDAO {
                 return existe;
             }
 
+            rs.close();
+            ps.close();
             ConexionBD.cerrar(cn);
 
         } catch (SQLException e) {
@@ -296,51 +305,58 @@ public class UsuarioDAO {
 
         return false;
     }
+    
     private int obtenerIdEmpleado(Connection cn, int idPersona) throws SQLException {
 
-    String sql = "SELECT idEmpleado FROM Empleado WHERE idPersona = ?";
+        String sql = "SELECT idEmpleado FROM Empleado WHERE idPersona = ?";
 
-    PreparedStatement ps = cn.prepareStatement(sql);
-    ps.setInt(1, idPersona);
-
-    ResultSet rs = ps.executeQuery();
-
-    if (rs.next()) {
-        return rs.getInt("idEmpleado");
-    }
-
-    throw new SQLException("No se encontró el empleado.");
-}
-    
-    public boolean existeEmpleadoUsuario(int idPersona) {
-
-    String sql = """
-        SELECT COUNT(*)
-        FROM Usuario u
-        INNER JOIN Empleado e ON u.idEmpleado = e.idEmpleado
-        WHERE e.idPersona = ?
-    """;
-
-    try {
-        Connection cn = ConexionBD.conectar();
         PreparedStatement ps = cn.prepareStatement(sql);
-
         ps.setInt(1, idPersona);
-
+    
         ResultSet rs = ps.executeQuery();
 
         if (rs.next()) {
-            boolean existe = rs.getInt(1) > 0;
+            int idEmpleado = rs.getInt("idEmpleado");
+            rs.close();
+            ps.close();
+            return idEmpleado;
+        }
+        rs.close();
+        ps.close();
+        throw new SQLException("No se encontró el empleado.");
+    }
+    
+    public boolean existeEmpleadoUsuario(int idPersona) {
+
+        String sql = """
+            SELECT COUNT(*)
+            FROM Usuario u
+            INNER JOIN Empleado e ON u.idEmpleado = e.idEmpleado
+            WHERE e.idPersona = ?
+        """;
+
+        try {
+            Connection cn = ConexionBD.conectar();
+            PreparedStatement ps = cn.prepareStatement(sql);
+    
+            ps.setInt(1, idPersona);
+    
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                boolean existe = rs.getInt(1) > 0;
+                ConexionBD.cerrar(cn);
+                return existe;
+            }
+            rs.close();
+            ps.close();
+    
             ConexionBD.cerrar(cn);
-            return existe;
+
+        } catch (SQLException e) {
+            System.out.println("Error verificar usuario empleado: " + e.getMessage());
         }
 
-        ConexionBD.cerrar(cn);
-
-    } catch (SQLException e) {
-        System.out.println("Error verificar usuario empleado: " + e.getMessage());
+        return false;
     }
-
-    return false;
-}
 }

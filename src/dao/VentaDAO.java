@@ -90,6 +90,10 @@ public class VentaDAO {
                 psStock.executeUpdate();
             }
 
+            rs.close();
+            psVenta.close();
+            psDetalle.close();
+            psStock.close();
             cn.commit();
             return true;
 
@@ -176,7 +180,8 @@ public class VentaDAO {
 
                 lista.add(venta);
             }
-
+            rs.close();
+            ps.close();
             ConexionBD.cerrar(cn);
 
         } catch (SQLException e) {
@@ -283,12 +288,16 @@ public class VentaDAO {
                     detalle.setIdDetalleVenta(rsDetalle.getInt("idDetalleVenta"));
                     detalle.setCantidad(rsDetalle.getInt("cantidad"));
                     detalle.setPrecioUnitario(rsDetalle.getDouble("precioUnitario"));
-                    detalle.setSubtotal(rsDetalle.getDouble("subtotal"));
                     detalle.setProducto(producto);
 
                     venta.getDetallesVenta().add(detalle);
                 }
 
+                rsDetalle.close();
+                psDetalle.close();
+                
+                rsVenta.close();
+                psVenta.close();
                 ConexionBD.cerrar(cn);
                 return venta;
             }
@@ -320,6 +329,8 @@ public class VentaDAO {
             psVenta.setInt(1, idVenta);
             psVenta.executeUpdate();
 
+            psDetalle.close();
+            psVenta.close();
             cn.commit();
             return true;
 
@@ -342,7 +353,6 @@ public class VentaDAO {
     }
 
     private int obtenerIdCliente(Connection cn, int idPersona) throws SQLException {
-
         String sql = "SELECT idCliente FROM Cliente WHERE idPersona = ?";
 
         PreparedStatement ps = cn.prepareStatement(sql);
@@ -351,23 +361,36 @@ public class VentaDAO {
         ResultSet rs = ps.executeQuery();
 
         if (rs.next()) {
-            return rs.getInt("idCliente");
+            int idCliente = rs.getInt("idCliente");
+            
+            rs.close();
+            ps.close();
+            return idCliente;
         }
+        rs.close();
+        ps.close();
         throw new SQLException("No se encontró el cliente.");
     }
-
     private int obtenerIdEmpleado(Connection cn, int idPersona) throws SQLException {
-
         String sql = "SELECT idEmpleado FROM Empleado WHERE idPersona = ?";
+
         PreparedStatement ps = cn.prepareStatement(sql);
         ps.setInt(1, idPersona);
 
         ResultSet rs = ps.executeQuery();
 
         if (rs.next()) {
-            return rs.getInt("idEmpleado");
+            int idEmpleado = rs.getInt("idEmpleado");
+
+            rs.close();
+            ps.close();
+
+            return idEmpleado;
         }
 
+        rs.close();
+        ps.close();
+
         throw new SQLException("No se encontró el empleado.");
-    } 
+    }
 }

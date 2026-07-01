@@ -27,6 +27,9 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import util.FormularioUtil;
+import util.Iconos;
+import util.Mensajes;
 
 /**
  *
@@ -66,17 +69,21 @@ public class FrmVenta extends JInternalFrame{
     private JScrollPane scrollVentas;
 
     public FrmVenta() {
-        iniciarComponentes();
-        cargarClientes();
-        cargarEmpleados();
-        cargarProductos();
-        listar();
+       iniciarComponentes();
+       cargarClientes();
+       cargarEmpleados();
+       cargarProductos();
+       listar();
+
+       txtFecha.setText(new java.text.SimpleDateFormat("dd/MM/yyyy").format(new Date()));
+
+       txtHora.setText(java.time.LocalTime.now().withNano(0).toString());
     }
 
     private void iniciarComponentes() {
 
         setTitle("Gestión de Ventas");
-        setSize(1050, 650);
+        setSize(1200, 700);
         setClosable(true);
         setIconifiable(false);
         setMaximizable(false);
@@ -87,78 +94,89 @@ public class FrmVenta extends JInternalFrame{
         panel.setBackground(Color.WHITE);
 
         lblTitulo = new JLabel("GESTIÓN DE VENTAS");
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
-        lblTitulo.setBounds(410, 15, 280, 30);
+        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        lblTitulo.setBounds(350, 20, 500, 35);
 
         lblIdVenta = new JLabel("ID Venta:");
-        lblIdVenta.setBounds(30, 70, 120, 25);
+        lblIdVenta.setBounds(100, 80, 100, 25);
         txtIdVenta = new JTextField();
-        txtIdVenta.setBounds(160, 70, 170, 25);
+        txtIdVenta.setBounds(220, 80, 170, 25);
+        FormularioUtil.soloLectura(txtIdVenta);
 
         lblCliente = new JLabel("Cliente:");
-        lblCliente.setBounds(370, 70, 120, 25);
+        lblCliente.setBounds(430, 80, 70, 25);
         cboCliente = new JComboBox<>();
         cboCliente.addItem("Seleccione");
-        cboCliente.setBounds(490, 70, 230, 25);
+        cboCliente.setBounds(550, 80, 220, 25);
 
         lblEmpleado = new JLabel("Empleado:");
-        lblEmpleado.setBounds(750, 70, 120, 25);
+        lblEmpleado.setBounds(800, 80, 80, 25);
         cboEmpleado = new JComboBox<>();
         cboEmpleado.addItem("Seleccione");
-        cboEmpleado.setBounds(850, 70, 150, 25);
+        cboEmpleado.setBounds(900, 80, 170, 25);
 
         lblFecha = new JLabel("Fecha:");
-        lblFecha.setBounds(30, 110, 120, 25);
+        lblFecha.setBounds(100, 120, 100, 25);
         txtFecha = new JTextField();
-        txtFecha.setBounds(160, 110, 170, 25);
-        txtFecha.setToolTipText("Formato: dd/MM/yyyy");
+        txtFecha.setBounds(220, 120, 170, 25);
+        FormularioUtil.soloLectura(txtFecha);
 
         lblHora = new JLabel("Hora:");
-        lblHora.setBounds(370, 110, 120, 25);
+        lblHora.setBounds(430, 120, 70, 25);
         txtHora = new JTextField();
-        txtHora.setBounds(490, 110, 170, 25);
-        txtHora.setToolTipText("Formato: HH:mm:ss");
+        txtHora = new JTextField();
+        txtHora.setBounds(550, 120, 170, 25);
+        FormularioUtil.soloLectura(txtHora);
 
         lblProducto = new JLabel("Producto:");
-        lblProducto.setBounds(30, 155, 120, 25);
+        lblProducto.setBounds(100, 165, 100, 25);
         cboProducto = new JComboBox<>();
         cboProducto.addItem("Seleccione");
-        cboProducto.setBounds(160, 155, 230, 25);
+        cboProducto.setBounds(220, 165, 230, 25);
 
         lblCantidad = new JLabel("Cantidad:");
-        lblCantidad.setBounds(420, 155, 120, 25);
+        lblCantidad.setBounds(480, 165, 80, 25);
         txtCantidad = new JTextField();
-        txtCantidad.setBounds(520, 155, 120, 25);
+        txtCantidad.setBounds(570, 165, 110, 25);
 
         lblPrecioUnitario = new JLabel("Precio Unitario:");
-        lblPrecioUnitario.setBounds(670, 155, 120, 25);
+        lblPrecioUnitario.setBounds(710, 165, 110, 25);
         txtPrecioUnitario = new JTextField();
-        txtPrecioUnitario.setBounds(800, 155, 170, 25);
+        txtPrecioUnitario.setBounds(830, 165, 170, 25);
+        //txtPrecioUnitario.setEditable(false);
+        txtPrecioUnitario.setBackground(Color.WHITE);
 
         lblSubtotal = new JLabel("Subtotal:");
-        lblSubtotal.setBounds(30, 200, 120, 25);
+        lblSubtotal.setBounds(100, 210, 100, 25);
         txtSubtotal = new JTextField();
-        txtSubtotal.setBounds(160, 200, 170, 25);
+        txtSubtotal.setBounds(220, 210, 170, 25);
         txtSubtotal.setEditable(false);
 
         btnAgregarDetalle = new JButton("Agregar Detalle");
-        btnAgregarDetalle.setBounds(360, 200, 150, 30);
+        btnAgregarDetalle.setBounds(210, 250, 145, 25);
 
         btnQuitarDetalle = new JButton("Quitar Detalle");
-        btnQuitarDetalle.setBounds(520, 200, 140, 30);
+        btnQuitarDetalle.setBounds(370, 250, 145, 25);
 
         btnRegistrarVenta = new JButton("Registrar Venta");
-        btnRegistrarVenta.setBounds(670, 200, 150, 30);
+        btnRegistrarVenta.setBounds(530, 250, 155, 25);
 
         btnBuscar = new JButton("Buscar");
-        btnBuscar.setBounds(830, 200, 90, 30);
+        btnBuscar.setBounds(700, 250, 100, 25);
 
         btnListar = new JButton("Listar");
-        btnListar.setBounds(930, 200, 80, 30);
+        btnListar.setBounds(815, 250, 100, 25);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(830, 240, 180, 30);
+        btnLimpiar.setBounds(930, 250, 120, 25);
 
+        //iconos botones
+        btnRegistrarVenta.setIcon(Iconos.cargar("/imagenes/registrar.png", 20, 20));
+        btnAgregarDetalle.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
+        btnQuitarDetalle.setIcon(Iconos.cargar("/imagenes/eliminar.png", 20, 20));
+        btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
+        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
         //Tabla de detalle venta
         modeloTabla = new DefaultTableModel();
         modeloTabla.addColumn("Producto");
@@ -167,8 +185,12 @@ public class FrmVenta extends JInternalFrame{
         modeloTabla.addColumn("Subtotal");
 
         tablaDetalleVenta = new JTable(modeloTabla);
+        JLabel lblDetalle = new JLabel("DETALLE DE LA VENTA");
+        lblDetalle.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblDetalle.setBounds(100, 285, 220, 25);
+        panel.add(lblDetalle);
         scrollTabla = new JScrollPane(tablaDetalleVenta);
-        scrollTabla.setBounds(30, 300, 990, 200);
+        scrollTabla.setBounds(100, 315, 980, 170);
         
         //Tabla de ventas registradas
         modeloVentas = new DefaultTableModel();
@@ -179,36 +201,40 @@ public class FrmVenta extends JInternalFrame{
         modeloVentas.addColumn("Total");
 
         tablaVentas = new JTable(modeloVentas);
+        JLabel lblVentas = new JLabel("VENTAS REGISTRADAS");
+        lblVentas.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblVentas.setBounds(100, 495, 220, 25);
+        panel.add(lblVentas);
         scrollVentas = new JScrollPane(tablaVentas);
-        scrollVentas.setBounds(30, 520, 620, 90);
+        scrollVentas.setBounds(100, 525, 610, 90);
         panel.add(scrollVentas);
         
 
         lblSubTotalGeneral = new JLabel("SUBTOTAL:");
         lblSubTotalGeneral.setFont(new Font("Arial", Font.BOLD, 15));
-        lblSubTotalGeneral.setBounds(670, 520, 120, 25);
+        lblSubTotalGeneral.setBounds(740, 525, 110, 25);
 
         txtSubTotalGeneral = new JTextField();
         txtSubTotalGeneral.setFont(new Font("Arial", Font.BOLD, 15));
-        txtSubTotalGeneral.setBounds(800, 520, 170, 25);
+        txtSubTotalGeneral.setBounds(850, 525, 180, 25);
         txtSubTotalGeneral.setEditable(false);
 
         lblIgv = new JLabel("IGV:");
         lblIgv.setFont(new Font("Arial", Font.BOLD, 15));
-        lblIgv.setBounds(670, 550, 120, 25);
+        lblIgv.setBounds(740, 560, 110, 25);
 
         txtIgv = new JTextField();
         txtIgv.setFont(new Font("Arial", Font.BOLD, 15));
-        txtIgv.setBounds(800, 550, 170, 25);
+        txtIgv.setBounds(850, 560, 180, 25);
         txtIgv.setEditable(false);
 
         lblTotal = new JLabel("TOTAL:");
         lblTotal.setFont(new Font("Arial", Font.BOLD, 15));
-        lblTotal.setBounds(670, 580, 120, 25);
+        lblTotal.setBounds(740, 595, 110, 25);
 
         txtTotal = new JTextField();
         txtTotal.setFont(new Font("Arial", Font.BOLD, 15));
-        txtTotal.setBounds(800, 580, 170, 25);
+        txtTotal.setBounds(850, 595, 180, 25);
         txtTotal.setEditable(false);
 
         btnAgregarDetalle.addActionListener(e -> agregarDetalle());
@@ -217,6 +243,7 @@ public class FrmVenta extends JInternalFrame{
         btnBuscar.addActionListener(e -> buscar());
         btnListar.addActionListener(e -> listar());
         btnLimpiar.addActionListener(e -> limpiar());
+        cboProducto.addActionListener(e -> cargarPrecioProducto());
 
         panel.add(lblTitulo);
         panel.add(lblIdVenta);
@@ -314,60 +341,99 @@ public class FrmVenta extends JInternalFrame{
 
         return null;
     }
-
+    
     private void agregarDetalle() {
+
         try {
+
             if (!validarDetalle()) {
                 return;
             }
-            
+
             Producto producto = obtenerProductoSeleccionado();
 
             if (producto == null) {
-                JOptionPane.showMessageDialog(this, "Seleccione un producto");
+                Mensajes.advertencia(this,
+                    "Seleccione un producto.");
                 return;
             }
 
             int cantidad = Integer.parseInt(txtCantidad.getText().trim());
             double precio = Double.parseDouble(txtPrecioUnitario.getText().trim());
 
-            if (cantidad <= 0) {
-                JOptionPane.showMessageDialog(this, "La cantidad debe ser mayor que cero");
-                return;
-            }
+            // Verificar si el producto ya fue agregado
+            for (DetalleVenta d : ventaActual.getDetallesVenta()) {
 
-            if (cantidad > producto.getStock()) {
-                JOptionPane.showMessageDialog(this, "Stock insuficiente");
-                return;
-            }
+                if (d.getProducto().getIdProducto() == producto.getIdProducto()) {
 
-            double subtotal = cantidad * precio;
+                    int nuevaCantidad = d.getCantidad() + cantidad;
+
+                    if (nuevaCantidad > producto.getStock()) {
+
+                        Mensajes.advertencia(this,
+                            "No hay stock suficiente.\n"
+                          + "Stock disponible: " + producto.getStock());
+
+                        return;
+                    }
+
+                    d.setCantidad(nuevaCantidad);
+                    d.setPrecioUnitario(precio);
+
+                    actualizarTablaDetalle();
+                    calcularTotales();
+    
+                    txtCantidad.setText("");
+                    txtPrecioUnitario.setText("");
+                    txtSubtotal.setText("");
+
+                    Mensajes.exito(this,
+                        "Cantidad del producto actualizada.");
+
+                    return;
+                }
+            }
 
             DetalleVenta detalle = new DetalleVenta();
             detalle.setProducto(producto);
             detalle.setCantidad(cantidad);
             detalle.setPrecioUnitario(precio);
-            detalle.setSubtotal(subtotal);
 
-            ventaActual.getDetallesVenta().add(detalle);
+            ventaActual.agregarDetalle(detalle);
 
+                modeloTabla.addRow(new Object[]{
+                    producto.getNombre(),
+                    detalle.getCantidad(),
+                    detalle.getPrecioUnitario(),
+                    detalle.getSubtotal()
+                });
+
+                txtSubtotal.setText(String.format("%.2f", detalle.getSubtotal()));
+
+                calcularTotales();
+
+                txtCantidad.setText("");
+                txtPrecioUnitario.setText("");
+
+                Mensajes.exito(this,"Producto agregado correctamente.");
+
+            } catch (Exception e) {
+            Mensajes.error(this,"No fue posible agregar el producto.");
+        }
+    }
+    
+    //
+    private void actualizarTablaDetalle() {
+        modeloTabla.setRowCount(0);
+
+        for (DetalleVenta detalle : ventaActual.getDetallesVenta()) {
             modeloTabla.addRow(new Object[]{
-                producto.getNombre(),
-                cantidad,
-                precio,
-                subtotal
+                detalle.getProducto().getNombre(),
+                detalle.getCantidad(),
+                detalle.getPrecioUnitario(),
+                detalle.getSubtotal()
+
             });
-
-            txtSubtotal.setText(String.valueOf(subtotal));
-
-            calcularTotales();
-
-            txtCantidad.setText("");
-            txtPrecioUnitario.setText("");
-            txtSubtotal.setText("");
-
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Ingrese cantidad y precio válidos");
         }
     }
 
@@ -375,28 +441,27 @@ public class FrmVenta extends JInternalFrame{
         int fila = tablaDetalleVenta.getSelectedRow();
 
         if (fila == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un detalle");
+            Mensajes.advertencia(this, "Seleccione un producto del detalle.");
+            return;
+        }
+
+        if (!Mensajes.confirmar(this, "¿Desea quitar este producto de la venta?")) {
             return;
         }
 
         ventaActual.getDetallesVenta().remove(fila);
-        modeloTabla.removeRow(fila);
+        actualizarTablaDetalle();
         calcularTotales();
+
+        Mensajes.exito(this, "Producto quitado del detalle.");
     }
 
     private void calcularTotales() {
-        double subtotal = 0;
-
-        for (DetalleVenta d : ventaActual.getDetallesVenta()) {
-            subtotal += d.getSubtotal();
-        }
+        ventaActual.calcularTotales();
     
-        double igv = subtotal * 0.18;
-        double total = subtotal + igv;
-
-        txtSubTotalGeneral.setText(String.format("%.2f", subtotal));
-        txtIgv.setText(String.format("%.2f", igv));
-        txtTotal.setText(String.format("%.2f", total));
+        txtSubTotalGeneral.setText(String.format("%.2f", ventaActual.getSubtotal()));
+        txtIgv.setText(String.format("%.2f", ventaActual.getIgv()));
+        txtTotal.setText(String.format("%.2f", ventaActual.getTotal()));
     }
 
     private void registrarVenta() {
@@ -404,68 +469,69 @@ public class FrmVenta extends JInternalFrame{
             if (!validarVenta()) {
                 return;
             }
-            
+
             Cliente cliente = obtenerClienteSeleccionado();
             Empleado empleado = obtenerEmpleadoSeleccionado();
-
-            if (cliente == null) {
-                JOptionPane.showMessageDialog(this, "Seleccione un cliente");
-                return;
-            }
-
-            if (empleado == null) {
-                JOptionPane.showMessageDialog(this, "Seleccione un empleado");
-                return;
-            }
-
-            if (ventaActual.getDetallesVenta().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Agregue productos a la venta");
-                return;
-            }
 
             ventaActual.setCliente(cliente);
             ventaActual.setEmpleado(empleado);
             ventaActual.setFecha(new Date());
             ventaActual.setHora(java.time.LocalTime.now().withNano(0).toString());
-            ventaActual.setSubtotal(Double.parseDouble(txtSubTotalGeneral.getText()));
-            ventaActual.setIgv(Double.parseDouble(txtIgv.getText()));
-            ventaActual.setTotal(Double.parseDouble(txtTotal.getText()));
+            ventaActual.calcularTotales();
 
             if (controlador.registrarVenta(ventaActual)) {
-                JOptionPane.showMessageDialog(this, "Venta registrada correctamente");
+                Mensajes.exito(this, "Venta registrada correctamente.");
                 limpiar();
                 cargarProductos();
                 listar();
             } else {
-                JOptionPane.showMessageDialog(this, "No se pudo registrar la venta");
+                Mensajes.error(this, "No se pudo registrar la venta.");
             }
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error al registrar venta");
+            Mensajes.error(this, "Ocurrió un error al registrar la venta.");
         }
     }
 
     private void buscar() {
         try {
+            if (Validaciones.estaVacio(txtIdVenta.getText())) {
+                Mensajes.advertencia(this, "Ingrese el ID de la venta.");
+                txtIdVenta.requestFocus();
+                return;
+            }
+
+            if (!Validaciones.enteroValido(txtIdVenta.getText().trim())) {
+                Mensajes.advertencia(this, "El ID de la venta debe ser numérico.");
+                txtIdVenta.requestFocus();
+                return;
+            }
+
             int idVenta = Integer.parseInt(txtIdVenta.getText().trim());
 
             Venta venta = controlador.buscarVenta(idVenta);
 
             if (venta != null) {
-                txtFecha.setText(String.valueOf(venta.getFecha()));
-                txtHora.setText(venta.getHora());
-                txtSubTotalGeneral.setText(String.valueOf(venta.getSubtotal()));
-                txtIgv.setText(String.valueOf(venta.getIgv()));
-                txtTotal.setText(String.valueOf(venta.getTotal()));
 
-                if (venta.getCliente() != null) {
-                    cboCliente.setSelectedItem(
+                txtFecha.setText(
+                    new java.text.SimpleDateFormat("dd/MM/yyyy")
+                    .format(venta.getFecha())
+            );
+
+            txtHora.setText(venta.getHora());
+
+            txtSubTotalGeneral.setText(String.format("%.2f", venta.getSubtotal()));
+            txtIgv.setText(String.format("%.2f", venta.getIgv()));
+            txtTotal.setText(String.format("%.2f", venta.getTotal()));
+
+            if (venta.getCliente() != null) {
+                cboCliente.setSelectedItem(
                     venta.getCliente().getNombre() + " " + venta.getCliente().getApPaterno()
-                    );
-                }
+                );
+            }
 
-                if (venta.getEmpleado() != null) {
-                    cboEmpleado.setSelectedItem(
+            if (venta.getEmpleado() != null) {
+                cboEmpleado.setSelectedItem(
                     venta.getEmpleado().getNombre() + " " + venta.getEmpleado().getApPaterno()
                 );
             }
@@ -476,39 +542,51 @@ public class FrmVenta extends JInternalFrame{
                 modeloTabla.addRow(new Object[]{
                     d.getProducto().getNombre(),
                     d.getCantidad(),
-                    d.getPrecioUnitario(),
-                    d.getSubtotal()
-                });
-            }
+                    String.format("%.2f", d.getPrecioUnitario()),
+                        String.format("%.2f", d.getSubtotal())
+                    });
+                }
+
+                txtIdVenta.setEditable(false);
+                btnRegistrarVenta.setEnabled(false);
+
+                Mensajes.exito(this, "Venta encontrada correctamente.");
 
             } else {
-                JOptionPane.showMessageDialog(this, "Venta no encontrada");
+                Mensajes.error(this, "No existe una venta con el ID ingresado.");
             }
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Ingrese un ID válido");
+            Mensajes.error(this, "No se pudo buscar la venta.");
         }
     }
 
     private void listar() {
-        modeloTabla.setRowCount(0);
 
+        modeloVentas.setRowCount(0);
         List<Venta> lista = controlador.listarVentas();
+
+        for (Venta venta : lista) {
+
+            modeloVentas.addRow(new Object[]{
     
-        for (Venta v : lista) {
-            modeloTabla.addRow(new Object[]{
-            "Venta ID: " + v.getIdVenta(),
-            "",
-            "",
-            v.getTotal()
+                venta.getIdVenta(),
+                new java.text.SimpleDateFormat("dd/MM/yyyy")
+                    .format(venta.getFecha()),
+    
+                venta.getCliente().getNombre()
+                + " " + venta.getCliente().getApPaterno(),
+
+                venta.getEmpleado().getNombre()
+                + " " + venta.getEmpleado().getApPaterno(),
+                String.format("%.2f", venta.getTotal())
+
             });
         }
     }
 
     private void limpiar() {
         txtIdVenta.setText("");
-        txtFecha.setText("");
-        txtHora.setText("");
         txtCantidad.setText("");
         txtPrecioUnitario.setText("");
         txtSubtotal.setText("");
@@ -516,12 +594,20 @@ public class FrmVenta extends JInternalFrame{
         txtIgv.setText("");
         txtTotal.setText("");
 
+        txtFecha.setText(new java.text.SimpleDateFormat("dd/MM/yyyy").format(new Date()));
+        txtHora.setText(java.time.LocalTime.now().withNano(0).toString());
+    
         if (cboCliente.getItemCount() > 0) cboCliente.setSelectedIndex(0);
         if (cboEmpleado.getItemCount() > 0) cboEmpleado.setSelectedIndex(0);
         if (cboProducto.getItemCount() > 0) cboProducto.setSelectedIndex(0);
 
         ventaActual = new Venta();
-    
+
+        modeloTabla.setRowCount(0);
+
+        txtIdVenta.setEditable(true);
+        btnRegistrarVenta.setEnabled(true);
+
         txtIdVenta.requestFocus();
     }
 
@@ -583,6 +669,16 @@ public class FrmVenta extends JInternalFrame{
         return true;
     }
 
+    private void cargarPrecioProducto() {
+        Producto producto = obtenerProductoSeleccionado();
+
+        if (producto != null) {
+            txtPrecioUnitario.setText(String.valueOf(producto.getPrecioVenta()));
+        } else {
+            txtPrecioUnitario.setText("");
+        }
+    }
+    
     private boolean validarVenta() {
 
         if (cboCliente.getSelectedIndex() == -1) {

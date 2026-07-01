@@ -84,7 +84,10 @@ public class CompraDAO {
                 psStock.setInt(2, detalle.getProducto().getIdProducto());
                 psStock.executeUpdate();
             }
-
+            rs.close();
+            psCompra.close();
+            psDetalle.close();
+            psStock.close();
             cn.commit();
             return true;
 
@@ -107,7 +110,6 @@ public class CompraDAO {
     }
 
     public List<Compra> listar() {
-
         List<Compra> lista = new ArrayList<>();
 
         String sql = """
@@ -159,9 +161,10 @@ public class CompraDAO {
 
                 lista.add(compra);
             }
-
+            rs.close();
+            ps.close();
             ConexionBD.cerrar(cn);
-
+            
         } catch (SQLException e) {
             System.out.println("Error listar compras: " + e.getMessage());
         }
@@ -254,11 +257,15 @@ public class CompraDAO {
                     detalle.setIdDetalleCompra(rsDetalle.getInt("idDetalleCompra"));
                     detalle.setCantidad(rsDetalle.getInt("cantidad"));
                     detalle.setPrecioCompra(rsDetalle.getDouble("precioCompra"));
-                    detalle.setSubtotal(rsDetalle.getDouble("subtotal"));
                     detalle.setProducto(producto);
 
                     compra.getDetallesCompra().add(detalle);
                 }
+                rsDetalle.close();
+                psDetalle.close();
+
+                rsCompra.close();
+                psCompra.close();
 
                 ConexionBD.cerrar(cn);
                 return compra;
@@ -292,6 +299,8 @@ public class CompraDAO {
             psCompra.setInt(1, idCompra);
             psCompra.executeUpdate();
 
+            psDetalle.close();
+            psCompra.close();
             cn.commit();
             return true;
 
@@ -323,9 +332,14 @@ public class CompraDAO {
         ResultSet rs = ps.executeQuery();
 
         if (rs.next()) {
-            return rs.getInt("idProveedor");
-        }
+            int idProveedor = rs.getInt("idProveedor");
+            rs.close();
+            ps.close();
+            return idProveedor;
 
+        }
+        rs.close();
+        ps.close();
         throw new SQLException("No se encontró el proveedor.");
     }
 
@@ -339,9 +353,13 @@ public class CompraDAO {
         ResultSet rs = ps.executeQuery();
 
         if (rs.next()) {
-            return rs.getInt("idEmpleado");
+            int idEmpleado = rs.getInt("idEmpleado");
+            rs.close();
+            ps.close();
+            return idEmpleado;
         }
-
+        rs.close();
+        ps.close();
         throw new SQLException("No se encontró el empleado.");
     }
 }

@@ -27,6 +27,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import util.Iconos;
+import util.Mensajes;
 
 /**
  *
@@ -59,6 +61,8 @@ public class FrmCompra extends JInternalFrame{
     private DefaultTableModel modeloTabla;
     private JScrollPane scrollTabla;
     
+    private JLabel lblDetalleCompra, lblComprasRegistradas;
+    
     private JTable tablaCompras;
     private DefaultTableModel modeloCompras;
     private JScrollPane scrollCompras;
@@ -72,7 +76,6 @@ public class FrmCompra extends JInternalFrame{
     }
 
     private void iniciarComponentes() {
-
         setTitle("Gestión de Compras");
         setSize(1050, 650);
         setClosable(true);
@@ -86,81 +89,99 @@ public class FrmCompra extends JInternalFrame{
 
         lblTitulo = new JLabel("GESTIÓN DE COMPRAS");
         lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
-        lblTitulo.setBounds(390, 15, 300, 30);
+        lblTitulo.setBounds(430, 20, 350, 35);
 
         lblIdCompra = new JLabel("ID Compra:");
-        lblIdCompra.setBounds(30, 70, 120, 25);
+        lblIdCompra.setBounds(80, 80, 120, 25);
         txtIdCompra = new JTextField();
-        txtIdCompra.setBounds(160, 70, 170, 25);
+        txtIdCompra.setBounds(190, 80, 160, 25);
+        //txtIdCompra.setEditable(false);
 
         lblProveedor = new JLabel("Proveedor:");
-        lblProveedor.setBounds(370, 70, 120, 25);
+        lblProveedor.setBounds(400, 80, 100, 25);
         cboProveedor = new JComboBox<>();
         cboProveedor.addItem("Seleccione");
-        cboProveedor.setBounds(490, 70, 230, 25);
+        cboProveedor.setBounds(500, 80, 250, 25);
 
         lblEmpleado = new JLabel("Empleado:");
-        lblEmpleado.setBounds(750, 70, 120, 25);
+        lblEmpleado.setBounds(790, 80, 100, 25);
         cboEmpleado = new JComboBox<>();
         cboEmpleado.addItem("Seleccione");
-        cboEmpleado.setBounds(850, 70, 150, 25);
+        cboEmpleado.setBounds(880, 80, 180, 25);
 
         lblFecha = new JLabel("Fecha:");
-        lblFecha.setBounds(30, 110, 120, 25);
+        lblFecha.setBounds(80, 125, 120, 25);
         txtFecha = new JTextField();
-        txtFecha.setBounds(160, 110, 170, 25);
+        txtFecha.setBounds(190, 125, 160, 25);
         txtFecha.setToolTipText("Formato: dd/MM/yyyy");
 
         lblProducto = new JLabel("Producto:");
-        lblProducto.setBounds(370, 110, 120, 25);
+        lblProducto.setBounds(400, 125, 100, 25);
         cboProducto = new JComboBox<>();
         cboProducto.addItem("Seleccione");
-        cboProducto.setBounds(490, 110, 230, 25);
+        cboProducto.setBounds(500, 125, 250, 25);
 
         lblCantidad = new JLabel("Cantidad:");
-        lblCantidad.setBounds(30, 155, 120, 25);
+        lblCantidad.setBounds(80, 170, 120, 25);
         txtCantidad = new JTextField();
-        txtCantidad.setBounds(160, 155, 170, 25);
+        txtCantidad.setBounds(190, 170, 160, 25);
 
         lblPrecioCompra = new JLabel("Precio Compra:");
-        lblPrecioCompra.setBounds(370, 155, 120, 25);
+        lblPrecioCompra.setBounds(400, 170, 120, 25);
         txtPrecioCompra = new JTextField();
-        txtPrecioCompra.setBounds(490, 155, 170, 25);
+        txtPrecioCompra.setBounds(520, 170, 150, 25);
 
         lblSubtotal = new JLabel("Subtotal:");
-        lblSubtotal.setBounds(700, 155, 120, 25);
+        lblSubtotal.setBounds(720, 170, 100, 25);
         txtSubtotal = new JTextField();
-        txtSubtotal.setBounds(800, 155, 170, 25);
+        txtSubtotal.setBounds(820, 170, 160, 25);
         txtSubtotal.setEditable(false);
 
         btnAgregarDetalle = new JButton("Agregar Detalle");
-        btnAgregarDetalle.setBounds(160, 210, 150, 30);
+        btnAgregarDetalle.setBounds(160, 225, 150, 32);
 
         btnQuitarDetalle = new JButton("Quitar Detalle");
-        btnQuitarDetalle.setBounds(330, 210, 140, 30);
+        btnQuitarDetalle.setBounds(330, 225, 140, 32);
 
         btnRegistrarCompra = new JButton("Registrar Compra");
-        btnRegistrarCompra.setBounds(490, 210, 160, 30);
+        btnRegistrarCompra.setBounds(490, 225, 160, 32);
 
         btnBuscar = new JButton("Buscar");
-        btnBuscar.setBounds(670, 210, 100, 30);
+        btnBuscar.setBounds(670, 225, 100, 32);
 
         btnListar = new JButton("Listar");
-        btnListar.setBounds(790, 210, 90, 30);
+        btnListar.setBounds(790, 225, 90, 32);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(900, 210, 100, 30);
+        btnLimpiar.setBounds(900, 225, 100, 32);
+        
+        //Iconos de botones
+        btnRegistrarCompra.setIcon(Iconos.cargar("/imagenes/registrar.png", 20, 20));
+        btnAgregarDetalle.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
+        btnQuitarDetalle.setIcon(Iconos.cargar("/imagenes/eliminar.png", 20, 20));
+        btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
+        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
 
-         // Tabla de detalle
+        //Titulos de tablas
+        lblDetalleCompra = new JLabel("DETALLE DE COMPRA");
+        lblDetalleCompra.setFont(new Font("Arial", Font.BOLD, 14));
+        lblDetalleCompra.setBounds(80, 275, 250, 25);
+    
+        lblComprasRegistradas = new JLabel("COMPRAS REGISTRADAS");
+        lblComprasRegistradas.setFont(new Font("Arial", Font.BOLD, 14));
+        lblComprasRegistradas.setBounds(80, 515, 250, 25);
+        
+        // Tabla de detalle
         modeloTabla = new DefaultTableModel();
         modeloTabla.addColumn("Producto");
         modeloTabla.addColumn("Cantidad");
         modeloTabla.addColumn("Precio Compra");
         modeloTabla.addColumn("Subtotal");
-
+        
         tablaDetalleCompra = new JTable(modeloTabla);
         scrollTabla = new JScrollPane(tablaDetalleCompra);
-        scrollTabla.setBounds(30, 300, 990, 220);
+        scrollTabla.setBounds(80, 305, 980, 190);
         
         // Tabla de compras registradas
         modeloCompras = new DefaultTableModel();
@@ -172,16 +193,16 @@ public class FrmCompra extends JInternalFrame{
 
         tablaCompras = new JTable(modeloCompras);
         scrollCompras = new JScrollPane(tablaCompras);
-        scrollCompras.setBounds(30, 520, 620, 90);
+        scrollCompras.setBounds(80, 545, 650, 90);
         panel.add(scrollCompras);
 
         lblTotal = new JLabel("TOTAL:");
         lblTotal.setFont(new Font("Arial", Font.BOLD, 16));
-        lblTotal.setBounds(700, 540, 100, 30);
+        lblTotal.setBounds(780, 560, 100, 30);
 
         txtTotal = new JTextField();
         txtTotal.setFont(new Font("Arial", Font.BOLD, 16));
-        txtTotal.setBounds(800, 540, 170, 30);
+        txtTotal.setBounds(880, 560, 170, 30);
         txtTotal.setEditable(false);
 
         btnAgregarDetalle.addActionListener(e -> agregarDetalle());
@@ -217,6 +238,8 @@ public class FrmCompra extends JInternalFrame{
         panel.add(btnLimpiar);
 
         panel.add(scrollTabla);
+        panel.add(lblDetalleCompra);
+        panel.add(lblComprasRegistradas);
         panel.add(lblTotal);
         panel.add(txtTotal);
 
@@ -280,30 +303,46 @@ public class FrmCompra extends JInternalFrame{
             if (!validarDetalle()) {
                 return;
             }
+
             Producto producto = obtenerProductoSeleccionado();
 
             if (producto == null) {
-                JOptionPane.showMessageDialog(this, "Seleccione un producto");
+                Mensajes.advertencia(this, "Seleccione un producto.");
                 return;
             }
 
             int cantidad = Integer.parseInt(txtCantidad.getText().trim());
             double precio = Double.parseDouble(txtPrecioCompra.getText().trim());
-            double subtotal = cantidad * precio;
+
+            for (DetalleCompra d : compraActual.getDetallesCompra()) {
+                if (d.getProducto().getIdProducto() == producto.getIdProducto()) {
+                d.setCantidad(d.getCantidad() + cantidad);
+                d.setPrecioCompra(precio);
+
+                actualizarTablaDetalle();
+                calcularTotal();
+
+                txtCantidad.setText("");
+                txtPrecioCompra.setText("");
+                txtSubtotal.setText("");
+
+                    Mensajes.exito(this, "Cantidad actualizada en el detalle.");
+                    return;
+                }
+            }
 
             DetalleCompra detalle = new DetalleCompra();
             detalle.setProducto(producto);
             detalle.setCantidad(cantidad);
             detalle.setPrecioCompra(precio);
-            detalle.setSubtotal(subtotal);
 
-            compraActual.getDetallesCompra().add(detalle);
+            compraActual.agregarDetalle(detalle);
 
             modeloTabla.addRow(new Object[]{
                 producto.getNombre(),
                 cantidad,
                 precio,
-                subtotal
+                detalle.getSubtotal()
             });
 
             calcularTotal();
@@ -312,32 +351,47 @@ public class FrmCompra extends JInternalFrame{
             txtPrecioCompra.setText("");
             txtSubtotal.setText("");
 
+            Mensajes.exito(this, "Producto agregado al detalle de compra.");
+
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Ingrese cantidad y precio válidos");
+            Mensajes.error(this, "Ingrese cantidad y precio válidos.");
+        }
+    }
+    
+    private void actualizarTablaDetalle() {
+        modeloTabla.setRowCount(0);
+
+        for (DetalleCompra d : compraActual.getDetallesCompra()) {
+            modeloTabla.addRow(new Object[]{
+                d.getProducto().getNombre(),
+                d.getCantidad(),
+                d.getPrecioCompra(),
+                d.getSubtotal()
+            });
         }
     }
 
     private void quitarDetalle() {
         int fila = tablaDetalleCompra.getSelectedRow();
-
         if (fila == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un detalle");
+            Mensajes.advertencia(this, "Seleccione un detalle para quitar.");
+            return;
+        }
+
+        if (!Mensajes.confirmar(this, "¿Desea quitar este producto del detalle?")) {
             return;
         }
 
         compraActual.getDetallesCompra().remove(fila);
-        modeloTabla.removeRow(fila);
+        actualizarTablaDetalle();
         calcularTotal();
+
+        Mensajes.exito(this, "Producto quitado del detalle.");
     }
 
     private void calcularTotal() {
-        double total = 0;
-
-        for (DetalleCompra d : compraActual.getDetallesCompra()) {
-            total += d.getSubtotal();
-        }
-
-        txtTotal.setText(String.valueOf(total));
+        compraActual.calcularTotal();
+        txtTotal.setText(String.format("%.2f", compraActual.getTotal()));
     }
 
     private void registrarCompra() {
@@ -345,40 +399,41 @@ public class FrmCompra extends JInternalFrame{
             if (!validarCompra()) {
                 return;
             }
+
             Proveedor proveedor = obtenerProveedorSeleccionado();
             Empleado empleado = obtenerEmpleadoSeleccionado();
-
+    
             if (proveedor == null) {
-                JOptionPane.showMessageDialog(this, "Seleccione un proveedor");
+                Mensajes.advertencia(this, "Seleccione un proveedor.");
                 return;
             }
 
             if (empleado == null) {
-                JOptionPane.showMessageDialog(this, "Seleccione un empleado");
+                Mensajes.advertencia(this, "Seleccione un empleado.");
                 return;
             }
 
             if (compraActual.getDetallesCompra().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Agregue productos a la compra");
+                Mensajes.advertencia(this, "Agregue al menos un producto a la compra.");
                 return;
             }
 
             compraActual.setProveedor(proveedor);
             compraActual.setEmpleado(empleado);
             compraActual.setFecha(new Date());
-            compraActual.setTotal(Double.parseDouble(txtTotal.getText()));
+            compraActual.calcularTotal();
 
             if (controlador.registrarCompra(compraActual)) {
-                JOptionPane.showMessageDialog(this, "Compra registrada correctamente");
+                Mensajes.exito(this, "Compra registrada correctamente.");
                 limpiar();
                 cargarProductos();
                 listar();
             } else {
-                JOptionPane.showMessageDialog(this, "No se pudo registrar la compra");
+                Mensajes.error(this, "No se pudo registrar la compra.");
             }
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error al registrar compra");
+            Mensajes.error(this, "Ocurrió un error al registrar la compra.");
         }
     }
 
@@ -438,82 +493,92 @@ public class FrmCompra extends JInternalFrame{
 
     private boolean validarDetalle() {
         if (cboProducto.getSelectedIndex() == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un producto");
+            Mensajes.advertencia(this, "Seleccione un producto.");
             cboProducto.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtCantidad.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la cantidad");
+            Mensajes.advertencia(this, "Ingrese la cantidad.");
             txtCantidad.requestFocus();
             return false;
-        }
+        }    
 
         if (!Validaciones.enteroValido(txtCantidad.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "La cantidad debe ser numérica");
+            Mensajes.advertencia(this, "La cantidad debe ser un número entero.");
             txtCantidad.requestFocus();
             return false;
         }
 
         if (Integer.parseInt(txtCantidad.getText().trim()) <= 0) {
-            JOptionPane.showMessageDialog(this, "La cantidad debe ser mayor que cero");
+            Mensajes.advertencia(this, "La cantidad debe ser mayor que cero.");
             txtCantidad.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtPrecioCompra.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el precio de compra");
+            Mensajes.advertencia(this, "Ingrese el precio de compra.");
             txtPrecioCompra.requestFocus();
             return false;
         }
 
         if (!Validaciones.decimalValido(txtPrecioCompra.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El precio debe ser numérico");
+            Mensajes.advertencia(this, "El precio de compra debe ser numérico.");
             txtPrecioCompra.requestFocus();
             return false;
         }
 
         if (Double.parseDouble(txtPrecioCompra.getText().trim()) <= 0) {
-            JOptionPane.showMessageDialog(this, "El precio debe ser mayor que cero");
+            Mensajes.advertencia(this, "El precio de compra debe ser mayor que cero.");
             txtPrecioCompra.requestFocus();
             return false;
         }
+
         return true;
     }
 
     private boolean validarCompra() {
         if (cboProveedor.getSelectedIndex() == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un proveedor");
+            Mensajes.advertencia(this, "Seleccione un proveedor.");
             cboProveedor.requestFocus();
             return false;
         }
 
         if (cboEmpleado.getSelectedIndex() == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un empleado");
+            Mensajes.advertencia(this, "Seleccione un empleado.");
             cboEmpleado.requestFocus();
             return false;
         }
 
         if (compraActual.getDetallesCompra().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Agregue al menos un producto a la compra");
+            Mensajes.advertencia(this, "Agregue al menos un producto a la compra.");
             return false;
         }
+
         return true;
     }
     
     private void limpiar() {
         txtIdCompra.setText("");
-        txtFecha.setText("");
         txtCantidad.setText("");
         txtPrecioCompra.setText("");
         txtSubtotal.setText("");
         txtTotal.setText("");
-    
+
+        txtFecha.setText(
+            new java.text.SimpleDateFormat("dd/MM/yyyy")
+            .format(new Date())
+        );
+
         if (cboProveedor.getItemCount() > 0) cboProveedor.setSelectedIndex(0);
         if (cboEmpleado.getItemCount() > 0) cboEmpleado.setSelectedIndex(0);
         if (cboProducto.getItemCount() > 0) cboProducto.setSelectedIndex(0);
-    
+
         compraActual = new Compra();
+        modeloTabla.setRowCount(0);
+
+        txtIdCompra.setEditable(true);
+        btnRegistrarCompra.setEnabled(true);
 
         txtIdCompra.requestFocus();
     }

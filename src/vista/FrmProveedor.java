@@ -15,253 +15,224 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JInternalFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 import modelo.Proveedor;
+import util.Iconos;
+import util.Mensajes;
 
 /**
  *
  * @author UCF20429
  */
 public class FrmProveedor extends JInternalFrame {
-    private ControladorProveedor controlador;
-    private SimpleDateFormat formato;
 
-    private JPanel panel;
+    private ControladorProveedor controlador = new ControladorProveedor();
+    private SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
 
-    private JLabel lblTitulo,lblId,lblTipoDoc,lblDocumento;
-    private JLabel lblNombre,lblApPaterno,lblApMaterno;
-    private JLabel lblFecha,lblSexo,lblTelefono,lblCorreo,lblDireccion;
-    private JLabel lblRuc,lblRazonSocial,lblContacto;
+    private JLabel lblTitulo, lblId, lblTipoDoc, lblDocumento;
+    private JLabel lblNombre, lblApPaterno, lblApMaterno;
+    private JLabel lblFecha, lblSexo, lblTelefono, lblCorreo, lblDireccion;
+    private JLabel lblRuc, lblRazonSocial, lblLista;
 
-    private JTextField txtId;
-    private JTextField txtDocumento;
-    private JTextField txtNombre;
-    private JTextField txtApPaterno;
-    private JTextField txtApMaterno;
-    private JTextField txtFechaNacimiento;
-    private JTextField txtTelefono;
-    private JTextField txtCorreo;
-    private JTextField txtDireccion;
+    private JTextField txtId, txtDocumento, txtNombre, txtApPaterno, txtApMaterno;
+    private JTextField txtFechaNacimiento, txtTelefono, txtCorreo, txtDireccion;
+    private JTextField txtRuc, txtRazonSocial;
 
-    private JTextField txtRuc;
-    private JTextField txtRazonSocial;
-    private JTextField txtContacto;
+    private JComboBox<String> cboTipoDocumento, cboSexo;
 
-    private JComboBox<String> cboTipoDocumento;
-    private JComboBox<String> cboSexo;
-
-    private JButton btnRegistrar;
-    private JButton btnActualizar;
-    private JButton btnEliminar;
-    private JButton btnBuscar;
-    private JButton btnListar;
-    private JButton btnLimpiar;
+    private JButton btnRegistrar, btnActualizar, btnEliminar, btnBuscar, btnListar, btnLimpiar;
 
     private JTable tablaProveedor;
     private DefaultTableModel modeloTabla;
     private JScrollPane scroll;
 
-    public FrmProveedor(){
-
-        controlador=new ControladorProveedor();
-        formato=new SimpleDateFormat("dd/MM/yyyy");
-
-        initComponents();
-
+    public FrmProveedor() {
+        iniciarComponentes();
         listar();
-
     }
 
-    private void initComponents(){
+    private void iniciarComponentes() {
 
         setTitle("Gestión de Proveedores");
-        setSize(1050, 650);
+        setSize(1200, 700);
         setClosable(true);
         setIconifiable(false);
         setMaximizable(false);
         setResizable(false);
 
-        panel=new JPanel();
+        JPanel panel = new JPanel();
         panel.setLayout(null);
         panel.setBackground(Color.WHITE);
 
-        lblTitulo=new JLabel("GESTIÓN DE PROVEEDORES");
-        lblTitulo.setFont(new Font("Arial",Font.BOLD,22));
-        lblTitulo.setBounds(340,20,420,30);
+        lblTitulo = new JLabel("GESTIÓN DE PROVEEDORES");
+        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        lblTitulo.setHorizontalAlignment(SwingConstants.CENTER);
+        lblTitulo.setBounds(350, 20, 500, 35);
 
-        lblId=new JLabel("ID");
-        lblId.setBounds(30,70,100,25);
-        txtId=new JTextField();
-        txtId.setBounds(150,70,100,25);
+        lblId = new JLabel("ID:");
+        lblId.setBounds(70, 80, 120, 25);
+        txtId = new JTextField();
+        txtId.setBounds(180, 80, 120, 28);
         txtId.setEditable(false);
+        txtId.setBackground(Color.WHITE);
 
-        lblTipoDoc=new JLabel("Tipo Documento");
-        lblTipoDoc.setBounds(280,70,120,25);
-
-        cboTipoDocumento=new JComboBox<>();
+        lblTipoDoc = new JLabel("Tipo Doc:");
+        lblTipoDoc.setBounds(340, 80, 100, 25);
+        cboTipoDocumento = new JComboBox<>();
         cboTipoDocumento.addItem("DNI");
         cboTipoDocumento.addItem("Carnet");
         cboTipoDocumento.addItem("Pasaporte");
-        cboTipoDocumento.setBounds(410,70,150,25);
+        cboTipoDocumento.setBounds(430, 80, 150, 28);
 
-        lblDocumento=new JLabel("Documento");
-        lblDocumento.setBounds(600,70,100,25);
+        lblDocumento = new JLabel("Documento:");
+        lblDocumento.setBounds(640, 80, 120, 25);
+        txtDocumento = new JTextField();
+        txtDocumento.setBounds(760, 80, 200, 28);
 
-        txtDocumento=new JTextField();
-        txtDocumento.setBounds(700,70,180,25);
+        lblNombre = new JLabel("Nombre:");
+        lblNombre.setBounds(70, 125, 120, 25);
+        txtNombre = new JTextField();
+        txtNombre.setBounds(180, 125, 200, 28);
 
-        lblNombre=new JLabel("Nombre");
-        lblNombre.setBounds(30,110,100,25);
+        lblApPaterno = new JLabel("Ap. Paterno:");
+        lblApPaterno.setBounds(420, 125, 120, 25);
+        txtApPaterno = new JTextField();
+        txtApPaterno.setBounds(540, 125, 200, 28);
 
-        txtNombre=new JTextField();
-        txtNombre.setBounds(150,110,180,25);
+        lblApMaterno = new JLabel("Ap. Materno:");
+        lblApMaterno.setBounds(780, 125, 120, 25);
+        txtApMaterno = new JTextField();
+        txtApMaterno.setBounds(900, 125, 200, 28);
 
-        lblApPaterno=new JLabel("Apellido P.");
-        lblApPaterno.setBounds(360,110,100,25);
+        lblFecha = new JLabel("Fecha Nac:");
+        lblFecha.setBounds(70, 170, 120, 25);
+        txtFechaNacimiento = new JTextField();
+        txtFechaNacimiento.setBounds(180, 170, 200, 28);
+        txtFechaNacimiento.setToolTipText("Formato: dd/MM/yyyy");
 
-        txtApPaterno=new JTextField();
-        txtApPaterno.setBounds(460,110,180,25);
-
-        lblApMaterno=new JLabel("Apellido M.");
-        lblApMaterno.setBounds(680,110,100,25);
-
-        txtApMaterno=new JTextField();
-        txtApMaterno.setBounds(780,110,180,25);
-
-        lblFecha=new JLabel("Fecha Nacimiento");
-        lblFecha.setBounds(30,150,120,25);
-
-        txtFechaNacimiento=new JTextField();
-        txtFechaNacimiento.setBounds(150,150,180,25);
-
-        lblSexo=new JLabel("Sexo");
-        lblSexo.setBounds(360,150,100,25);
-
-        cboSexo=new JComboBox<>();
+        lblSexo = new JLabel("Sexo:");
+        lblSexo.setBounds(420, 170, 120, 25);
+        cboSexo = new JComboBox<>();
         cboSexo.addItem("Masculino");
         cboSexo.addItem("Femenino");
-        cboSexo.setBounds(460,150,150,25);
+        cboSexo.setBounds(540, 170, 200, 28);
 
-        lblTelefono=new JLabel("Teléfono");
-        lblTelefono.setBounds(650,150,100,25);
+        lblTelefono = new JLabel("Teléfono:");
+        lblTelefono.setBounds(780, 170, 120, 25);
+        txtTelefono = new JTextField();
+        txtTelefono.setBounds(900, 170, 200, 28);
 
-        txtTelefono=new JTextField();
-        txtTelefono.setBounds(740,150,180,25);
+        lblCorreo = new JLabel("Correo:");
+        lblCorreo.setBounds(70, 215, 120, 25);
+        txtCorreo = new JTextField();
+        txtCorreo.setBounds(180, 215, 300, 28);
 
-        lblCorreo=new JLabel("Correo");
-        lblCorreo.setBounds(30,190,100,25);
+        lblDireccion = new JLabel("Dirección:");
+        lblDireccion.setBounds(520, 215, 120, 25);
+        txtDireccion = new JTextField();
+        txtDireccion.setBounds(640, 215, 460, 28);
 
-        txtCorreo=new JTextField();
-        txtCorreo.setBounds(150,190,250,25);
+        lblRuc = new JLabel("RUC:");
+        lblRuc.setBounds(70, 260, 120, 25);
+        txtRuc = new JTextField();
+        txtRuc.setBounds(180, 260, 200, 28);
 
-        lblDireccion=new JLabel("Dirección");
-        lblDireccion.setBounds(430,190,100,25);
+        lblRazonSocial = new JLabel("Razón Social:");
+        lblRazonSocial.setBounds(420, 260, 120, 25);
+        txtRazonSocial = new JTextField();
+        txtRazonSocial.setBounds(540, 260, 300, 28);
 
-        txtDireccion=new JTextField();
-        txtDireccion.setBounds(520,190,420,25);
+        btnRegistrar = new JButton("Registrar");
+        btnRegistrar.setBounds(170, 320, 125, 35);
 
-        lblRuc=new JLabel("RUC");
-        lblRuc.setBounds(30,230,100,25);
+        btnActualizar = new JButton("Actualizar");
+        btnActualizar.setBounds(310, 320, 125, 35);
 
-        txtRuc=new JTextField();
-        txtRuc.setBounds(150,230,180,25);
+        btnEliminar = new JButton("Eliminar");
+        btnEliminar.setBounds(450, 320, 125, 35);
 
-        lblRazonSocial=new JLabel("Razón Social");
-        lblRazonSocial.setBounds(360,230,100,25);
+        btnBuscar = new JButton("Buscar");
+        btnBuscar.setBounds(590, 320, 125, 35);
 
-        txtRazonSocial=new JTextField();
-        txtRazonSocial.setBounds(460,230,250,25);
+        btnListar = new JButton("Listar");
+        btnListar.setBounds(730, 320, 125, 35);
 
-        lblContacto=new JLabel("Contacto");
-        lblContacto.setBounds(740,230,100,25);
+        btnLimpiar = new JButton("Limpiar");
+        btnLimpiar.setBounds(870, 320, 125, 35);
 
-        txtContacto=new JTextField();
-        txtContacto.setBounds(820,230,180,25);
+        btnRegistrar.setIcon(Iconos.cargar("/imagenes/registrar.png", 20, 20));
+        btnActualizar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
+        btnEliminar.setIcon(Iconos.cargar("/imagenes/eliminar.png", 20, 20));
+        btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
+        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
 
-        btnRegistrar=new JButton("Registrar");
-        btnActualizar=new JButton("Actualizar");
-        btnEliminar=new JButton("Eliminar");
-        btnBuscar=new JButton("Buscar");
-        btnListar=new JButton("Listar");
-        btnLimpiar=new JButton("Limpiar");
+        lblLista = new JLabel("LISTADO DE PROVEEDORES");
+        lblLista.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblLista.setBounds(90, 390, 300, 25);
 
-        btnRegistrar.setBounds(220,280,110,30);
-        btnActualizar.setBounds(340,280,110,30);
-        btnEliminar.setBounds(460,280,110,30);
-        btnBuscar.setBounds(580,280,110,30);
-        btnListar.setBounds(700,280,90,30);
-        btnLimpiar.setBounds(800,280,100,30);
-
-        modeloTabla=new DefaultTableModel();
-
+        modeloTabla = new DefaultTableModel();
         modeloTabla.addColumn("ID");
         modeloTabla.addColumn("Documento");
-        modeloTabla.addColumn("Nombre");
+        modeloTabla.addColumn("Nombre Completo");
         modeloTabla.addColumn("RUC");
         modeloTabla.addColumn("Razón Social");
-        modeloTabla.addColumn("Contacto");
         modeloTabla.addColumn("Teléfono");
+        modeloTabla.addColumn("Estado");
 
-        tablaProveedor=new JTable(modeloTabla);
+        tablaProveedor = new JTable(modeloTabla);
+        tablaProveedor.setRowHeight(25);
+        tablaProveedor.getTableHeader().setReorderingAllowed(false);
+        tablaProveedor.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tablaProveedor.setAutoCreateRowSorter(true);
+        tablaProveedor.setFillsViewportHeight(true);
+        tablaProveedor.setGridColor(new Color(220, 220, 220));
+        tablaProveedor.setShowGrid(true);
+        tablaProveedor.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
 
-        scroll=new JScrollPane(tablaProveedor);
-        scroll.setBounds(30,340,1020,240);
+        scroll = new JScrollPane(tablaProveedor);
+        scroll.setBounds(90, 420, 980, 180);
 
-        btnRegistrar.addActionListener(e->registrar());
-        btnActualizar.addActionListener(e->actualizar());
-        btnEliminar.addActionListener(e->eliminar());
-        btnBuscar.addActionListener(e->buscar());
-        btnListar.addActionListener(e->listar());
-        btnLimpiar.addActionListener(e->limpiar());
+        btnRegistrar.addActionListener(e -> registrar());
+        btnActualizar.addActionListener(e -> actualizar());
+        btnEliminar.addActionListener(e -> eliminar());
+        btnBuscar.addActionListener(e -> buscar());
+        btnListar.addActionListener(e -> listar());
+        btnLimpiar.addActionListener(e -> limpiar());
 
         panel.add(lblTitulo);
-
         panel.add(lblId);
         panel.add(txtId);
-
         panel.add(lblTipoDoc);
         panel.add(cboTipoDocumento);
-
         panel.add(lblDocumento);
         panel.add(txtDocumento);
-
         panel.add(lblNombre);
         panel.add(txtNombre);
-
         panel.add(lblApPaterno);
         panel.add(txtApPaterno);
-
         panel.add(lblApMaterno);
         panel.add(txtApMaterno);
-
         panel.add(lblFecha);
         panel.add(txtFechaNacimiento);
-
         panel.add(lblSexo);
         panel.add(cboSexo);
-
         panel.add(lblTelefono);
         panel.add(txtTelefono);
-
         panel.add(lblCorreo);
         panel.add(txtCorreo);
-
         panel.add(lblDireccion);
         panel.add(txtDireccion);
-
         panel.add(lblRuc);
         panel.add(txtRuc);
-
         panel.add(lblRazonSocial);
         panel.add(txtRazonSocial);
-
-        panel.add(lblContacto);
-        panel.add(txtContacto);
 
         panel.add(btnRegistrar);
         panel.add(btnActualizar);
@@ -270,11 +241,12 @@ public class FrmProveedor extends JInternalFrame {
         panel.add(btnListar);
         panel.add(btnLimpiar);
 
+        panel.add(lblLista);
         panel.add(scroll);
 
         add(panel);
     }
-    
+
     private Proveedor leerDatos() throws Exception {
         Proveedor pro = new Proveedor();
 
@@ -292,240 +264,222 @@ public class FrmProveedor extends JInternalFrame {
         pro.setTelefono(txtTelefono.getText().trim());
         pro.setCorreo(txtCorreo.getText().trim());
         pro.setDireccion(txtDireccion.getText().trim());
-
         pro.setEstado(true);
 
         pro.setRuc(txtRuc.getText().trim());
         pro.setRazonSocial(txtRazonSocial.getText().trim());
-        pro.setContacto(txtContacto.getText().trim());
-    
-        return pro;
 
+        return pro;
     }
-    
+
     private void registrar() {
         try {
             if (!validarCampos()) {
                 return;
             }
-        
+
             Proveedor pro = leerDatos();
 
+            if (controlador.existeDocumento(pro.getNroDocumento())) {
+                Mensajes.advertencia(this, "Ya existe un proveedor con ese documento.");
+                txtDocumento.requestFocus();
+                return;
+            }
+
+            if (controlador.existeRuc(pro.getRuc())) {
+                Mensajes.advertencia(this, "Ya existe un proveedor registrado con ese RUC.");
+                txtRuc.requestFocus();
+                return;
+            }
+
             if (controlador.registrarProveedor(pro)) {
-
-                JOptionPane.showMessageDialog(this,
-                    "Proveedor registrado correctamente.");
-
+                Mensajes.exito(this, "Proveedor registrado correctamente.");
                 listar();
                 limpiar();
-
             } else {
-
-                JOptionPane.showMessageDialog(this,
-                    "No se pudo registrar el proveedor.");
-
+                Mensajes.error(this, "No se pudo registrar el proveedor.");
             }
 
         } catch (Exception e) {
-
-            JOptionPane.showMessageDialog(this,
-                "Error: revise los datos.");
-
+            Mensajes.error(this, "Ocurrió un error al registrar el proveedor.");
         }
-
     }
-    
+
     private void actualizar() {
         try {
-            if (!validarCampos()) {
-                return; 
-            }
             if (txtId.getText().trim().isEmpty()) {
-
-                JOptionPane.showMessageDialog(this,
-                    "Busque primero un proveedor.");
-
+                Mensajes.advertencia(this, "Primero busque un proveedor para actualizar.");
+                txtDocumento.requestFocus();
+                return;
+            }
+            
+            if (!validarCampos()) {
                 return;
             }
 
             Proveedor pro = leerDatos();
-
-            pro.setIdPersona(Integer.parseInt(txtId.getText()));
+            pro.setIdPersona(Integer.parseInt(txtId.getText().trim()));
 
             if (controlador.actualizarProveedor(pro)) {
-
-                JOptionPane.showMessageDialog(this,
-                    "Proveedor actualizado.");
-
+                Mensajes.exito(this, "Proveedor actualizado correctamente.");
                 listar();
                 limpiar();
-
             } else {
-
-                JOptionPane.showMessageDialog(this,
-                    "No se pudo actualizar.");
-
+                Mensajes.error(this, "No se pudo actualizar el proveedor.");
             }
 
         } catch (Exception e) {
-
-            JOptionPane.showMessageDialog(this,
-                "Error al actualizar.");
+            Mensajes.error(this, "Ocurrió un error al actualizar el proveedor.");
         }
     }
-    
-    //Validaciones para regi y actualizar
+
     private boolean validarCampos() {
         if (Validaciones.estaVacio(txtDocumento.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el número de documento");
+            Mensajes.advertencia(this, "Ingrese el número de documento.");
             txtDocumento.requestFocus();
             return false;
         }
 
         if (cboTipoDocumento.getSelectedItem().toString().equals("DNI")
-            && !Validaciones.dniValido(txtDocumento.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El DNI debe tener 8 dígitos");
+                && !Validaciones.dniValido(txtDocumento.getText().trim())) {
+            Mensajes.advertencia(this, "El DNI debe tener exactamente 8 dígitos.");
             txtDocumento.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtNombre.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el nombre");
+            Mensajes.advertencia(this, "Ingrese el nombre del proveedor.");
             txtNombre.requestFocus();
             return false;
         }
 
         if (!Validaciones.soloLetras(txtNombre.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El nombre solo debe contener letras");
+            Mensajes.advertencia(this, "El nombre solo debe contener letras.");
             txtNombre.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtApPaterno.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el apellido paterno");
+            Mensajes.advertencia(this, "Ingrese el apellido paterno.");
             txtApPaterno.requestFocus();
             return false;
         }
 
         if (!Validaciones.soloLetras(txtApPaterno.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El apellido paterno solo debe contener letras");
+            Mensajes.advertencia(this, "El apellido paterno solo debe contener letras.");
             txtApPaterno.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtApMaterno.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el apellido materno");
+            Mensajes.advertencia(this, "Ingrese el apellido materno.");
             txtApMaterno.requestFocus();
             return false;
         }
 
         if (!Validaciones.soloLetras(txtApMaterno.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El apellido materno solo debe contener letras");
+            Mensajes.advertencia(this, "El apellido materno solo debe contener letras.");
             txtApMaterno.requestFocus();
             return false;
         }
 
+        if (Validaciones.estaVacio(txtFechaNacimiento.getText())) {
+            Mensajes.advertencia(this, "Ingrese la fecha de nacimiento.");
+            txtFechaNacimiento.requestFocus();
+            return false;
+        }
+
+        if (!Validaciones.fechaValida(txtFechaNacimiento.getText().trim())) {
+            Mensajes.advertencia(this, "La fecha de nacimiento debe tener formato dd/MM/yyyy.");
+            txtFechaNacimiento.requestFocus();
+            return false;
+        }
+
         if (Validaciones.estaVacio(txtTelefono.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el teléfono");
+            Mensajes.advertencia(this, "Ingrese el teléfono.");
             txtTelefono.requestFocus();
             return false;
         }
 
         if (!Validaciones.telefonoValido(txtTelefono.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El teléfono debe tener 9 dígitos");
+            Mensajes.advertencia(this, "El teléfono debe tener exactamente 9 dígitos.");
             txtTelefono.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtCorreo.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el correo");
+            Mensajes.advertencia(this, "Ingrese el correo.");
             txtCorreo.requestFocus();
             return false;
         }
 
         if (!Validaciones.correoValido(txtCorreo.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "Ingrese un correo válido");
+            Mensajes.advertencia(this, "Ingrese un correo válido. Ejemplo: proveedor@empresa.com");
             txtCorreo.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtDireccion.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la dirección");
+            Mensajes.advertencia(this, "Ingrese la dirección.");
             txtDireccion.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtRuc.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el RUC");
+            Mensajes.advertencia(this, "Ingrese el RUC.");
             txtRuc.requestFocus();
             return false;
         }
 
         if (!Validaciones.rucValido(txtRuc.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El RUC debe tener 11 dígitos");
+            Mensajes.advertencia(this, "El RUC debe tener exactamente 11 dígitos.");
             txtRuc.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtRazonSocial.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la razón social");
+            Mensajes.advertencia(this, "Ingrese la razón social.");
             txtRazonSocial.requestFocus();
             return false;
         }
 
-        if (Validaciones.estaVacio(txtContacto.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el contacto");
-            txtContacto.requestFocus();
-            return false;
-        }
         return true;
     }
-    
-    
+
     private void eliminar() {
         if (txtId.getText().trim().isEmpty()) {
-
-            JOptionPane.showMessageDialog(this,
-                "Busque primero un proveedor.");
-
+            Mensajes.advertencia(this, "Primero busque el proveedor que desea eliminar.");
             return;
         }
 
-        int op = JOptionPane.showConfirmDialog(
-            this,
-            "¿Eliminar proveedor?",
-            "Confirmación",
-            JOptionPane.YES_NO_OPTION);
+        if (!Mensajes.confirmar(this, "¿Está seguro de eliminar este proveedor?")) {
+            return;
+        }
 
-        if (op == JOptionPane.YES_OPTION) {
-            if (controlador.eliminarProveedor(
-                Integer.parseInt(txtId.getText()))) {
+        int idPersona = Integer.parseInt(txtId.getText().trim());
 
-                JOptionPane.showMessageDialog(this,
-                    "Proveedor eliminado.");
-
-                listar();
-                limpiar();
-
-            }
+        if (controlador.eliminarProveedor(idPersona)) {
+            Mensajes.exito(this, "Proveedor eliminado correctamente.");
+            listar();
+            limpiar();
+        } else {
+            Mensajes.error(this,
+                    "No se pudo eliminar el proveedor. Puede tener compras asociadas o información relacionada.");
         }
     }
-    
+
     private void buscar() {
         String documento = txtDocumento.getText().trim();
 
         if (documento.isEmpty()) {
-
-            JOptionPane.showMessageDialog(this,
-                "Ingrese un documento.");
-
+            Mensajes.advertencia(this, "Ingrese el DNI del proveedor para buscar.");
+            txtDocumento.requestFocus();
             return;
         }
 
         Proveedor pro = controlador.buscarPorDocumento(documento);
 
         if (pro != null) {
-
             txtId.setText(String.valueOf(pro.getIdPersona()));
             cboTipoDocumento.setSelectedItem(pro.getTipoDocumento());
             txtDocumento.setText(pro.getNroDocumento());
@@ -534,10 +488,7 @@ public class FrmProveedor extends JInternalFrame {
             txtApMaterno.setText(pro.getApMaterno());
 
             if (pro.getFechaNacimiento() != null) {
-
-                txtFechaNacimiento.setText(
-                    formato.format(pro.getFechaNacimiento()));
-
+                txtFechaNacimiento.setText(formato.format(pro.getFechaNacimiento()));
             }
 
             cboSexo.setSelectedItem(pro.getSexo());
@@ -546,34 +497,35 @@ public class FrmProveedor extends JInternalFrame {
             txtDireccion.setText(pro.getDireccion());
             txtRuc.setText(pro.getRuc());
             txtRazonSocial.setText(pro.getRazonSocial());
-            txtContacto.setText(pro.getContacto());
-        } else {
 
-            JOptionPane.showMessageDialog(this,
-                "Proveedor no encontrado.");
+            txtDocumento.setEditable(false);
+            txtRuc.setEditable(false);
+            btnRegistrar.setEnabled(false);
+            btnActualizar.setEnabled(true);
+
+        } else {
+            Mensajes.error(this, "No existe un proveedor con el DNI ingresado.");
         }
     }
-    
+
     private void listar() {
         modeloTabla.setRowCount(0);
 
         List<Proveedor> lista = controlador.listarProveedores();
 
         for (Proveedor pro : lista) {
-
             modeloTabla.addRow(new Object[]{
-
                 pro.getIdPersona(),
                 pro.getNroDocumento(),
-                pro.getNombre(),
+                pro.getNombre() + " " + pro.getApPaterno() + " " + pro.getApMaterno(),
                 pro.getRuc(),
                 pro.getRazonSocial(),
-                pro.getContacto(),
-                pro.getTelefono()
+                pro.getTelefono(),
+                pro.isEstado() ? "Activo" : "Inactivo"
             });
         }
     }
-    
+
     private void limpiar() {
         txtId.setText("");
         txtDocumento.setText("");
@@ -586,11 +538,15 @@ public class FrmProveedor extends JInternalFrame {
         txtDireccion.setText("");
         txtRuc.setText("");
         txtRazonSocial.setText("");
-        txtContacto.setText("");
 
         cboTipoDocumento.setSelectedIndex(0);
         cboSexo.setSelectedIndex(0);
 
-        txtDocumento.requestFocus();
+        txtDocumento.setEditable(true);
+        txtRuc.setEditable(true);
+        btnRegistrar.setEnabled(true);
+        btnActualizar.setEnabled(true);
+
+        txtRuc.requestFocus();
     }
 }

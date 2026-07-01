@@ -6,10 +6,6 @@ package modelo;
 
 import java.util.Date;
 
-/**
- *
- * @author UCF20429
- */
 public class Asistencia {
     private int idAsistencia;
     private Date fecha;
@@ -17,33 +13,10 @@ public class Asistencia {
     private String horaSalida;
     private String estado;
     private String observacion;
-
-    // Relación con Empleado
     private Empleado empleado;
 
-    // Constructor vacío
     public Asistencia() {
     }
-
-    // Constructor con parámetros
-    public Asistencia(int idAsistencia,
-                      Date fecha,
-                      String horaEntrada,
-                      String horaSalida,
-                      String estado,
-                      String observacion,
-                      Empleado empleado) {
-
-        this.idAsistencia = idAsistencia;
-        this.fecha = fecha;
-        this.horaEntrada = horaEntrada;
-        this.horaSalida = horaSalida;
-        this.estado = estado;
-        this.observacion = observacion;
-        this.empleado = empleado;
-    }
-
-    // Getters y Setters
 
     public int getIdAsistencia() {
         return idAsistencia;
@@ -67,6 +40,7 @@ public class Asistencia {
 
     public void setHoraEntrada(String horaEntrada) {
         this.horaEntrada = horaEntrada;
+        actualizarEstado();
     }
 
     public String getHoraSalida() {
@@ -75,6 +49,7 @@ public class Asistencia {
 
     public void setHoraSalida(String horaSalida) {
         this.horaSalida = horaSalida;
+        actualizarEstado();
     }
 
     public String getEstado() {
@@ -99,5 +74,16 @@ public class Asistencia {
 
     public void setEmpleado(Empleado empleado) {
         this.empleado = empleado;
+    }
+
+    private void actualizarEstado() {
+    
+        if (horaEntrada == null || horaEntrada.isBlank()) {
+            estado = "Falta";
+        } else if (horaSalida == null || horaSalida.isBlank()) {
+            estado = "Presente";
+        } else {
+            estado = "Salida registrada";
+        }
     }
 }

@@ -20,8 +20,11 @@ public class ControladorCategoria {
 
     public boolean registrarCategoria(Categoria cat) {
 
+        if (cat == null) {
+            return false;
+        }
+
         if (categoriaDAO.existeNombre(cat.getNombre())) {
-            System.out.println("La categoria ya esta registrada");
             return false;
         }
 
@@ -29,14 +32,47 @@ public class ControladorCategoria {
     }
 
     public boolean actualizarCategoria(Categoria cat) {
+
+        if (cat == null || cat.getIdCategoria() <= 0) {
+            return false;
+        }
+
         return categoriaDAO.actualizar(cat);
     }
 
     public boolean eliminarCategoria(int idCategoria) {
+
+        if (idCategoria <= 0) {
+            return false;
+        }
+
         return categoriaDAO.eliminar(idCategoria);
     }
 
+    public boolean desactivarCategoria(int idCategoria) {
+
+        if (idCategoria <= 0) {
+            return false;
+        }
+
+        return categoriaDAO.desactivar(idCategoria);
+    }
+
+    public boolean tieneProductosAsociados(int idCategoria) {
+
+        if (idCategoria <= 0) {
+            return false;
+        }
+
+        return categoriaDAO.tieneProductosAsociados(idCategoria);
+    }
+
     public Categoria buscarPorId(int idCategoria) {
+
+        if (idCategoria <= 0) {
+            return null;
+        }
+
         return categoriaDAO.buscarPorId(idCategoria);
     }
 
@@ -44,7 +80,16 @@ public class ControladorCategoria {
         return categoriaDAO.listar();
     }
 
+    public List<Categoria> listarCategoriasActivas() {
+        return categoriaDAO.listarActivas();
+    }
+
     public boolean existeNombre(String nombre) {
-        return categoriaDAO.existeNombre(nombre);
+
+        if (nombre == null || nombre.trim().isEmpty()) {
+            return false;
+        }
+
+        return categoriaDAO.existeNombre(nombre.trim());
     }
 }

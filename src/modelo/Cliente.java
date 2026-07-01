@@ -18,12 +18,10 @@ public class Cliente extends Persona {
     // Relación con Venta
     private ArrayList<Venta> ventas;
 
-    // Constructor vacío
     public Cliente() {
         ventas = new ArrayList<>();
     }
 
-    // Constructor con parámetros
     public Cliente(int puntosAcumulados,
                    ArrayList<Venta> ventas,
                    int idPersona,
@@ -39,11 +37,18 @@ public class Cliente extends Persona {
                    String direccion,
                    boolean estado) {
 
-        super(idPersona, tipoDocumento, nroDocumento,
-                nombre, apPaterno, apMaterno,
-                fechaNacimiento, sexo,
-                telefono, correo,
-                direccion, estado);
+        super(idPersona,
+              tipoDocumento,
+              nroDocumento,
+              nombre,
+              apPaterno,
+              apMaterno,
+              fechaNacimiento,
+              sexo,
+              telefono,
+              correo,
+              direccion,
+              estado);
 
         this.puntosAcumulados = puntosAcumulados;
         this.ventas = ventas;
@@ -63,5 +68,34 @@ public class Cliente extends Persona {
 
     public void setVentas(ArrayList<Venta> ventas) {
         this.ventas = ventas;
+    }
+
+    // metodos
+    public String getNombreCompleto() {
+        return getNombre() + " " +
+               getApPaterno() + " " +
+               getApMaterno();
+    }
+
+    public boolean tieneVentas() {
+        return ventas != null && !ventas.isEmpty();
+    }
+
+    public String getTipoCliente() {
+
+        if (puntosAcumulados >= 50) {
+            return "VIP";
+        }
+
+        if (puntosAcumulados >= 20) {
+            return "Frecuente";
+        }
+
+        return "Nuevo";
+    }
+
+    @Override
+    public String toString() {
+        return getNombreCompleto();
     }
 }

@@ -8,7 +8,6 @@ import util.Validaciones;
 
 import controlador.ControladorInventario;
 import controlador.ControladorProducto;
-import modelo.Inventario;
 import modelo.Producto;
 import java.util.List;
 
@@ -24,6 +23,9 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import modelo.Inventario;
+import util.Iconos;
+import util.Mensajes;
 
 /**
  *
@@ -34,17 +36,15 @@ public class FrmInventario extends JInternalFrame{
     private ControladorProducto controladorProducto = new ControladorProducto();
     private List<Producto> listaProductos;
 
-    private JLabel lblTitulo, lblIdInventario, lblProducto, lblStockActual;
-    private JLabel lblStockMinimo, lblUbicacion, lblFechaActualizacion, lblEstado;
+    private JLabel lblTitulo, lblProducto, lblStockActual, lblStockMinimo, lblEstado, lblFechaActualizacion;
 
-    private JTextField txtIdInventario, txtStockActual, txtStockMinimo;
-    private JTextField txtUbicacion, txtFechaActualizacion;
+    private JTextField txtStockActual, txtStockMinimo, txtFechaActualizacion;
 
     private JComboBox<String> cboProducto, cboEstado;
 
-    private JButton btnRegistrar, btnActualizar, btnEliminar, btnBuscar;
-    private JButton btnListar, btnLimpiar;
+    private JButton btnActualizar, btnBuscar, btnListar, btnLimpiar;
 
+    private JLabel lblListaInventario;
     private JTable tablaInventario;
     private DefaultTableModel modeloTabla;
     private JScrollPane scrollTabla;
@@ -58,7 +58,7 @@ public class FrmInventario extends JInternalFrame{
     private void iniciarComponentes() {
 
         setTitle("Gestión de Inventario");
-        setSize(1050, 650);
+        setSize(1200, 700);
         setClosable(true);
         setIconifiable(false);
         setMaximizable(false);
@@ -70,121 +70,117 @@ public class FrmInventario extends JInternalFrame{
 
         lblTitulo = new JLabel("GESTIÓN DE INVENTARIO");
         lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
-        lblTitulo.setBounds(340, 15, 350, 30);
-
-        lblIdInventario = new JLabel("ID Inventario:");
-        lblIdInventario.setBounds(40, 80, 130, 25);
-        txtIdInventario = new JTextField();
-        txtIdInventario.setBounds(170, 80, 170, 25);
+        lblTitulo.setBounds(420, 20, 400, 35);
 
         lblProducto = new JLabel("Producto:");
-        lblProducto.setBounds(380, 80, 120, 25);
+        lblProducto.setBounds(120, 90, 100, 25);
         cboProducto = new JComboBox<>();
-        cboProducto.addItem("Seleccione");
-        cboProducto.addItem("Arroz");
-        cboProducto.addItem("Azúcar");
-        cboProducto.addItem("Leche");
-        cboProducto.addItem("Aceite");
-        cboProducto.setBounds(500, 80, 250, 25);
+        cboProducto.setBounds(220, 90, 300, 25);
 
         lblStockActual = new JLabel("Stock Actual:");
-        lblStockActual.setBounds(40, 125, 130, 25);
+        lblStockActual.setBounds(570, 90, 120, 25);
         txtStockActual = new JTextField();
-        txtStockActual.setBounds(170, 125, 170, 25);
+        txtStockActual.setBounds(690, 90, 120, 25);
 
         lblStockMinimo = new JLabel("Stock Mínimo:");
-        lblStockMinimo.setBounds(380, 125, 130, 25);
+        lblStockMinimo.setBounds(120, 140, 120, 25);
         txtStockMinimo = new JTextField();
-        txtStockMinimo.setBounds(500, 125, 170, 25);
-
-        lblUbicacion = new JLabel("Ubicación:");
-        lblUbicacion.setBounds(40, 170, 130, 25);
-        txtUbicacion = new JTextField();
-        txtUbicacion.setBounds(170, 170, 300, 25);
-
+        txtStockMinimo.setBounds(220, 140, 120, 25);
+        txtStockMinimo.setEditable(false);
+        txtStockMinimo.setBackground(Color.WHITE);
+        
         lblFechaActualizacion = new JLabel("Fecha Actualización:");
-        lblFechaActualizacion.setBounds(500, 170, 150, 25);
+        lblFechaActualizacion.setBounds(120, 190, 140, 25);
         txtFechaActualizacion = new JTextField();
-        txtFechaActualizacion.setBounds(650, 170, 170, 25);
-        txtFechaActualizacion.setToolTipText("Formato: dd/MM/yyyy");
+        txtFechaActualizacion.setBounds(260, 190, 180, 25);
+        txtFechaActualizacion.setEditable(false);
+        txtFechaActualizacion.setBackground(Color.WHITE);
 
         lblEstado = new JLabel("Estado:");
-        lblEstado.setBounds(40, 215, 130, 25);
+        lblEstado.setBounds(570, 140, 100, 25);
         cboEstado = new JComboBox<>();
         cboEstado.addItem("Normal");
         cboEstado.addItem("Stock bajo");
         cboEstado.addItem("Sin stock");
-        cboEstado.setBounds(170, 215, 170, 25);
+        cboEstado.setBounds(690, 140, 180, 25);
+        cboEstado.setEnabled(false);
 
-        btnRegistrar = new JButton("Registrar");
-        btnRegistrar.setBounds(180, 270, 110, 30);
-
-        btnActualizar = new JButton("Actualizar");
-        btnActualizar.setBounds(300, 270, 110, 30);
-
-        btnEliminar = new JButton("Eliminar");
-        btnEliminar.setBounds(420, 270, 110, 30);
-
+        //botones
         btnBuscar = new JButton("Buscar");
-        btnBuscar.setBounds(540, 270, 110, 30);
+        btnBuscar.setBounds(280, 270, 125, 35);
+        
+        btnActualizar = new JButton("Actualizar  Stock");
+        btnActualizar.setBounds(420, 270, 160, 35);
 
         btnListar = new JButton("Listar");
-        btnListar.setBounds(660, 270, 90, 30);
+        btnListar.setBounds(600, 270, 125, 35);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(760, 270, 100, 30);
+        btnLimpiar.setBounds(740, 270, 125, 35);
+        
+        //iconos de botones
+        btnActualizar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
+        btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
+        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
+        
+        //tabla
+        lblListaInventario = new JLabel("LISTADO DE INVENTARIO");
+        lblListaInventario.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lblListaInventario.setBounds(90, 330, 250, 25);
 
         modeloTabla = new DefaultTableModel();
-        modeloTabla.addColumn("ID Inventario");
+        modeloTabla.addColumn("Código");
         modeloTabla.addColumn("Producto");
+        modeloTabla.addColumn("Categoría");
         modeloTabla.addColumn("Stock Actual");
         modeloTabla.addColumn("Stock Mínimo");
-        modeloTabla.addColumn("Ubicación");
-        modeloTabla.addColumn("Fecha Actualización");
         modeloTabla.addColumn("Estado");
+        modeloTabla.addColumn("Actualizado");
 
         tablaInventario = new JTable(modeloTabla);
         scrollTabla = new JScrollPane(tablaInventario);
-        scrollTabla.setBounds(40, 330, 900, 200);
+        scrollTabla.setBounds(90, 360, 980, 230);
+        //mejora en la tabla
+        tablaInventario.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        tablaInventario.setFillsViewportHeight(true);
+        tablaInventario.setGridColor(new Color(220,220,220));
+        tablaInventario.setShowGrid(true);
 
-        btnRegistrar.addActionListener(e -> registrar());
         btnActualizar.addActionListener(e -> actualizar());
-        btnEliminar.addActionListener(e -> eliminar());
         btnBuscar.addActionListener(e -> buscar());
         btnListar.addActionListener(e -> listar());
         btnLimpiar.addActionListener(e -> limpiar());
 
         panel.add(lblTitulo);
-        panel.add(lblIdInventario);
-        panel.add(txtIdInventario);
         panel.add(lblProducto);
         panel.add(cboProducto);
         panel.add(lblStockActual);
         panel.add(txtStockActual);
         panel.add(lblStockMinimo);
         panel.add(txtStockMinimo);
-        panel.add(lblUbicacion);
-        panel.add(txtUbicacion);
         panel.add(lblFechaActualizacion);
         panel.add(txtFechaActualizacion);
         panel.add(lblEstado);
         panel.add(cboEstado);
 
-        panel.add(btnRegistrar);
         panel.add(btnActualizar);
-        panel.add(btnEliminar);
         panel.add(btnBuscar);
         panel.add(btnListar);
         panel.add(btnLimpiar);
+        
         panel.add(scrollTabla);
-
+        panel.add(lblListaInventario);
         add(panel);
         }
 
         private void cargarProductos() {
         cboProducto.removeAllItems();
+        
+        cboProducto.addItem("Seleccione");
         listaProductos = controladorProducto.listarProductos();
 
+        
         for (Producto pro : listaProductos) {
             cboProducto.addItem(pro.getNombre());
         }
@@ -192,232 +188,142 @@ public class FrmInventario extends JInternalFrame{
 
     private Producto obtenerProductoSeleccionado() {
         int index = cboProducto.getSelectedIndex();
-        
-        if (index >= 0 && listaProductos != null && index < listaProductos.size()) {
-            return listaProductos.get(index);
+        if (index <= 0) {
+            return null;
+        }
+        if (listaProductos != null && (index - 1) < listaProductos.size()) {
+            return listaProductos.get(index - 1);
         }
         return null;
     }
 
-    private Inventario leerDatos() throws Exception {
-        Inventario inv = new Inventario();
-
-        inv.setStockActual(Integer.parseInt(txtStockActual.getText().trim()));
-        inv.setStockMinimo(Integer.parseInt(txtStockMinimo.getText().trim()));
-        inv.setUbicacion(txtUbicacion.getText().trim());
-        inv.setEstado(cboEstado.getSelectedItem().toString());
-
-        if (!txtFechaActualizacion.getText().trim().isEmpty()) {
-            java.text.SimpleDateFormat formato = new java.text.SimpleDateFormat("dd/MM/yyyy");
-            inv.setFechaActualizacion(formato.parse(txtFechaActualizacion.getText().trim()));
+    private String obtenerEstadoStock(Producto pro) {
+        if (pro.getStock() == 0) {
+            return "Sin stock";
+        } else if (pro.getStock() <= pro.getStockMinimo()) {
+            return "Stock bajo";
         } else {
-            inv.setFechaActualizacion(new java.util.Date());
+            return "Normal";
         }
-
-        return inv;
     }
-
-    private void registrar() {
+    
+    private void actualizar() {
         try {
-            if (!validarCampos()) {
-                return;
-            } 
             Producto pro = obtenerProductoSeleccionado();
 
             if (pro == null) {
-                JOptionPane.showMessageDialog(this, "Seleccione un producto");
+                Mensajes.advertencia(this, "Seleccione un producto");
                 return;
             }
 
-            Inventario inv = leerDatos();
-
-            if (controlador.registrarInventario(inv, pro.getIdProducto())) {
-                JOptionPane.showMessageDialog(this, "Inventario registrado correctamente");
-                listar();
-                limpiar();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo registrar inventario");
+            if (Validaciones.estaVacio(txtStockActual.getText())) {
+                Mensajes.advertencia(this, "Ingrese el nuevo stock");
+                return;
             }
 
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Revise los datos ingresados");
-        }
-    }
+            if (!Validaciones.enteroValido(txtStockActual.getText())) {
+                Mensajes.advertencia(this, "El stock debe ser numérico");
+                return;
+            }
 
-    private void actualizar() {
-        try {
-            if (!validarCampos()) {
+            int nuevoStock = Integer.parseInt(txtStockActual.getText().trim());
+            
+            if (nuevoStock < 0) {
+                Mensajes.advertencia(this, "El stock no puede ser negativo");
+                txtStockActual.requestFocus();
                 return;
             }
             
-            if (txtIdInventario.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Busque primero un inventario");
+            pro.setStock(nuevoStock);
+
+            boolean ok = controladorProducto.actualizarProducto(pro);
+            if (!ok) {
+                Mensajes.error(this,"No se pudo actualizar el producto");
                 return;
             }
+            
+            // Buscar el inventario asociado
+            Inventario inv = controlador.buscarPorProducto(pro.getIdProducto());
+            if (inv != null) {
 
-            Producto pro = obtenerProductoSeleccionado();
+                controlador.actualizarStock(inv, nuevoStock);
 
-            if (pro == null) {
-                JOptionPane.showMessageDialog(this, "Seleccione un producto");
-                return;
-            }
+                txtFechaActualizacion.setText(
+                new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss")
+                    .format(inv.getFechaActualizacion())
+                );
+            }    
+    
+            Mensajes.exito(this, "Stock actualizado correctamente");
+            listar();
+            limpiar();
 
-            Inventario inv = leerDatos();
-            inv.setIdInventario(Integer.parseInt(txtIdInventario.getText().trim()));
-
-            if (controlador.actualizarInventario(inv, pro.getIdProducto())) {
-                JOptionPane.showMessageDialog(this, "Inventario actualizado correctamente");
-                listar();
-                limpiar();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo actualizar inventario");
-            }
-
-            } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Revise los datos ingresados");
-        }
-    }
-
-      //Validaciones para btn r y g
-    private boolean validarCampos() {
-
-        if (cboProducto.getSelectedIndex() == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un producto");
-            cboProducto.requestFocus();
-            return false;
-        }
-
-        if (Validaciones.estaVacio(txtStockActual.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el stock actual");
-            txtStockActual.requestFocus();
-            return false;
-        }
-
-        if (!Validaciones.enteroValido(txtStockActual.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El stock actual debe ser numérico");
-            txtStockActual.requestFocus();
-            return false;
-        }
-
-        if (Validaciones.estaVacio(txtStockMinimo.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el stock mínimo");
-            txtStockMinimo.requestFocus();
-            return false;
-        }
-
-        if (!Validaciones.enteroValido(txtStockMinimo.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El stock mínimo debe ser numérico");
-            txtStockMinimo.requestFocus();
-            return false;
-        }
-
-        if (Validaciones.estaVacio(txtUbicacion.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la ubicación");
-            txtUbicacion.requestFocus();
-            return false;
-        }
-
-        if (Validaciones.estaVacio(txtFechaActualizacion.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la fecha de actualización");
-            txtFechaActualizacion.requestFocus();
-            return false;
-        }
-
-        if (!Validaciones.fechaValida(txtFechaActualizacion.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "La fecha debe tener formato dd/MM/yyyy");
-            txtFechaActualizacion.requestFocus();
-            return false;
-        }
-        return true;
-    }
-      
-    private void eliminar() {
-        if (txtIdInventario.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Busque primero un inventario");
-            return;
-        }
-
-        int op = JOptionPane.showConfirmDialog(
-            this,
-            "¿Desea eliminar este inventario?",
-            "Confirmar",
-            JOptionPane.YES_NO_OPTION
-        );
-
-        if (op == JOptionPane.YES_OPTION) {
-            int id = Integer.parseInt(txtIdInventario.getText().trim());
-
-            if (controlador.eliminarInventario(id)) {
-                JOptionPane.showMessageDialog(this, "Inventario eliminado correctamente");
-                listar();
-                limpiar();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo eliminar inventario");
-            }
+        } catch (Exception e) {
+            Mensajes.error(this, "No se pudo actualizar el stock");
         }
     }
 
     private void buscar() {
-        if (txtIdInventario.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese el ID del inventario");
+        Producto pro = obtenerProductoSeleccionado();
+
+        if (pro == null) {
+            JOptionPane.showMessageDialog(this, "Seleccione un producto");
             return;
         }
+        Inventario inv = controlador.buscarPorProducto(pro.getIdProducto());
+        if (inv == null) {
+            txtStockActual.setText(String.valueOf(pro.getStock()));
+            txtStockMinimo.setText(String.valueOf(pro.getStockMinimo()));
+            cboEstado.setSelectedItem(obtenerEstadoStock(pro));
+            
+            txtFechaActualizacion.setText("");
+            return;
+        }
+        txtStockActual.setText(String.valueOf(inv.getStockActual()));
+        txtStockMinimo.setText(String.valueOf(inv.getStockMinimo()));
+        cboEstado.setSelectedItem(inv.getEstado());
+        
+        if (inv.getFechaActualizacion() != null) {
+            txtFechaActualizacion.setText(
 
-        int id = Integer.parseInt(txtIdInventario.getText().trim());
-        Inventario inv = controlador.buscarPorId(id);
+            new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss")
+            .format(inv.getFechaActualizacion())
+            );
 
-        if (inv != null) {
-            txtStockActual.setText(String.valueOf(inv.getStockActual()));
-            txtStockMinimo.setText(String.valueOf(inv.getStockMinimo()));
-            txtUbicacion.setText(inv.getUbicacion());
-            txtFechaActualizacion.setText(new java.text.SimpleDateFormat("dd/MM/yyyy").format(inv.getFechaActualizacion()));
-            cboEstado.setSelectedItem(inv.getEstado());
-
-            if (!inv.getProductos().isEmpty()) {
-                cboProducto.setSelectedItem(inv.getProductos().get(0).getNombre());
-            }
-
-        } else {
-            JOptionPane.showMessageDialog(this, "Inventario no encontrado");
         }
     }
 
     private void listar() {
         modeloTabla.setRowCount(0);
-
-        List<Inventario> lista = controlador.listarInventario();
-
-        for (Inventario inv : lista) {
-            String producto = "";
-
-            if (!inv.getProductos().isEmpty()) {
-                producto = inv.getProductos().get(0).getNombre();
-            }
+        List<Producto> lista = controladorProducto.listarProductos();
+        for (Producto pro : lista) {
+            Inventario inv = controlador.buscarPorProducto(pro.getIdProducto());
 
             modeloTabla.addRow(new Object[]{
-            inv.getIdInventario(),
-            producto,
-            inv.getStockActual(),
-            inv.getStockMinimo(),
-            inv.getUbicacion(),
-            inv.getFechaActualizacion(),
-            inv.getEstado()
+                pro.getCodigo(),
+                pro.getNombre(),
+                pro.getCategoria() != null ? pro.getCategoria().getNombre() : "",
+                pro.getStock(),
+                pro.getStockMinimo(),
+                inv != null ? inv.getEstado() : obtenerEstadoStock(pro),
+                inv != null && inv.getFechaActualizacion() != null
+                        ? new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm")
+                            .format(inv.getFechaActualizacion())
+                        : ""
             });
         }
-    }
+    }    
+    
 
     private void limpiar() {
-        txtIdInventario.setText("");
+        txtFechaActualizacion.setText("");
         txtStockActual.setText("");
         txtStockMinimo.setText("");
-        txtUbicacion.setText("");
-        txtFechaActualizacion.setText("");
 
         if (cboProducto.getItemCount() > 0) {
             cboProducto.setSelectedIndex(0);
         }
-
         cboEstado.setSelectedIndex(0);
-        txtIdInventario.requestFocus();
+        cboProducto.requestFocus();
     }
 }

@@ -12,7 +12,7 @@ import java.util.List;
  * @author USUARIO
  */
 public class ControladorProveedor {
-    private ProveedorDAO proveedorDAO;
+private ProveedorDAO proveedorDAO;
 
     public ControladorProveedor() {
         proveedorDAO = new ProveedorDAO();
@@ -20,13 +20,15 @@ public class ControladorProveedor {
 
     public boolean registrarProveedor(Proveedor pro) {
 
+        if (pro == null) {
+            return false;
+        }
+
         if (proveedorDAO.existeDocumento(pro.getNroDocumento())) {
-            System.out.println("El documento ya está registrado");
             return false;
         }
 
         if (proveedorDAO.existeRuc(pro.getRuc())) {
-            System.out.println("El RUC ya está registrado");
             return false;
         }
 
@@ -34,19 +36,39 @@ public class ControladorProveedor {
     }
 
     public boolean actualizarProveedor(Proveedor pro) {
+
+        if (pro == null || pro.getIdPersona() <= 0) {
+            return false;
+        }
+
         return proveedorDAO.actualizar(pro);
     }
 
     public boolean eliminarProveedor(int idPersona) {
+
+        if (idPersona <= 0) {
+            return false;
+        }
+
         return proveedorDAO.eliminar(idPersona);
     }
 
     public Proveedor buscarPorDocumento(String nroDocumento) {
-        return proveedorDAO.buscarPorDocumento(nroDocumento);
+
+        if (nroDocumento == null || nroDocumento.trim().isEmpty()) {
+            return null;
+        }
+
+        return proveedorDAO.buscarPorDocumento(nroDocumento.trim());
     }
 
     public Proveedor buscarPorRuc(String ruc) {
-        return proveedorDAO.buscarPorRuc(ruc);
+
+        if (ruc == null || ruc.trim().isEmpty()) {
+            return null;
+        }
+
+        return proveedorDAO.buscarPorRuc(ruc.trim());
     }
 
     public List<Proveedor> listarProveedores() {
@@ -54,10 +76,20 @@ public class ControladorProveedor {
     }
 
     public boolean existeDocumento(String nroDocumento) {
-        return proveedorDAO.existeDocumento(nroDocumento);
+
+        if (nroDocumento == null || nroDocumento.trim().isEmpty()) {
+            return false;
+        }
+
+        return proveedorDAO.existeDocumento(nroDocumento.trim());
     }
 
     public boolean existeRuc(String ruc) {
-        return proveedorDAO.existeRuc(ruc);
+
+        if (ruc == null || ruc.trim().isEmpty()) {
+            return false;
+        }
+
+        return proveedorDAO.existeRuc(ruc.trim());
     }
 }

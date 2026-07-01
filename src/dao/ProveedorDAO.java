@@ -26,8 +26,8 @@ public class ProveedorDAO {
 
         String sqlProveedor = """
             INSERT INTO Proveedor
-            (idPersona, ruc, razonSocial, contacto)
-            VALUES (?, ?, ?, ?)
+            (idPersona, ruc, razonSocial)
+            VALUES (?, ?, ?)
         """;
 
         Connection cn = null;
@@ -72,7 +72,6 @@ public class ProveedorDAO {
             psProveedor.setInt(1, idPersona);
             psProveedor.setString(2, pro.getRuc());
             psProveedor.setString(3, pro.getRazonSocial());
-            psProveedor.setString(4, pro.getContacto());
 
             psProveedor.executeUpdate();
 
@@ -118,8 +117,7 @@ public class ProveedorDAO {
         String sqlProveedor = """
             UPDATE Proveedor SET
                 ruc = ?,
-                razonSocial = ?,
-                contacto = ?
+                razonSocial = ?
             WHERE idPersona = ?
         """;
 
@@ -155,8 +153,7 @@ public class ProveedorDAO {
             PreparedStatement psProveedor = cn.prepareStatement(sqlProveedor);
             psProveedor.setString(1, pro.getRuc());
             psProveedor.setString(2, pro.getRazonSocial());
-            psProveedor.setString(3, pro.getContacto());
-            psProveedor.setInt(4, pro.getIdPersona());
+            psProveedor.setInt(3, pro.getIdPersona());
 
             psProveedor.executeUpdate();
 
@@ -238,8 +235,7 @@ public class ProveedorDAO {
                 p.direccion,
                 p.estado,
                 pr.ruc,
-                pr.razonSocial,
-                pr.contacto
+                pr.razonSocial
             FROM Persona p
             INNER JOIN Proveedor pr ON p.idPersona = pr.idPersona
             WHERE p.nroDocumento = ?
@@ -271,7 +267,6 @@ public class ProveedorDAO {
 
                 pro.setRuc(rs.getString("ruc"));
                 pro.setRazonSocial(rs.getString("razonSocial"));
-                pro.setContacto(rs.getString("contacto"));
 
                 return pro;
             }
@@ -300,8 +295,7 @@ public class ProveedorDAO {
                 p.direccion,
                 p.estado,
                 pr.ruc,
-                pr.razonSocial,
-                pr.contacto
+                pr.razonSocial
             FROM Persona p
             INNER JOIN Proveedor pr ON p.idPersona = pr.idPersona
             WHERE pr.ruc = ?
@@ -333,7 +327,6 @@ public class ProveedorDAO {
 
                 pro.setRuc(rs.getString("ruc"));
                 pro.setRazonSocial(rs.getString("razonSocial"));
-                pro.setContacto(rs.getString("contacto"));
 
                 return pro;
             }
@@ -364,8 +357,7 @@ public class ProveedorDAO {
                 p.direccion,
                 p.estado,
                 pr.ruc,
-                pr.razonSocial,
-                pr.contacto
+                pr.razonSocial
             FROM Persona p
             INNER JOIN Proveedor pr ON p.idPersona = pr.idPersona
             ORDER BY p.idPersona DESC
@@ -394,7 +386,6 @@ public class ProveedorDAO {
 
                 pro.setRuc(rs.getString("ruc"));
                 pro.setRazonSocial(rs.getString("razonSocial"));
-                pro.setContacto(rs.getString("contacto"));
 
                 lista.add(pro);
             }

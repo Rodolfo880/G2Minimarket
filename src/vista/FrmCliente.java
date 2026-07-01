@@ -8,6 +8,7 @@ import util.Validaciones;
 
 import controlador.ControladorCliente;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Font;
 import java.text.SimpleDateFormat;
 import java.util.List;
@@ -22,6 +23,8 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import modelo.Cliente;
+import util.Iconos;
+import util.Mensajes;
 
 /**
  *
@@ -69,6 +72,7 @@ public class FrmCliente extends JInternalFrame {
     private JButton btnListar;
     private JButton btnLimpiar;
 
+    private JLabel lblListaClientes;
     private JTable tablaClientes;
     private DefaultTableModel modeloTabla;
     private JScrollPane scroll;
@@ -97,116 +101,153 @@ public class FrmCliente extends JInternalFrame {
         panel.setBackground(Color.WHITE);
 
         lblTitulo = new JLabel("GESTIÓN DE CLIENTES");
-        lblTitulo.setFont(new Font("Arial",Font.BOLD,22));
-        lblTitulo.setBounds(380,20,350,30);
+        lblTitulo.setFont(new Font("new Font",Font.BOLD,22));
+        lblTitulo.setBounds(430,20,400,33);
 
         lblId = new JLabel("ID");
-        lblId.setBounds(30,70,100,25);
-
+        lblId.setBounds(80,90,100,25);
         txtId = new JTextField();
-        txtId.setBounds(150,70,100,25);
+        txtId.setBounds(180,90,100,25);
         txtId.setEditable(false);
+        txtId.setHorizontalAlignment(JTextField.CENTER);
 
         lblTipoDocumento = new JLabel("Tipo Documento");
-        lblTipoDocumento.setBounds(280,70,120,25);
-
+        lblTipoDocumento.setBounds(320,90,120,25);
         cboTipoDocumento = new JComboBox<>();
         cboTipoDocumento.addItem("DNI");
         cboTipoDocumento.addItem("Carnet");
         cboTipoDocumento.addItem("Pasaporte");
-        cboTipoDocumento.setBounds(410,70,140,25);
+        cboTipoDocumento.setBounds(440,90,140,25);
 
+        
         lblNumeroDocumento = new JLabel("N° Documento");
-        lblNumeroDocumento.setBounds(590,70,120,25);
-
+        lblNumeroDocumento.setBounds(630,90,120,25);
         txtNumeroDocumento = new JTextField();
-        txtNumeroDocumento.setBounds(710,70,180,25);
+        txtNumeroDocumento.setBounds(760,90,180,25);
 
         lblNombre = new JLabel("Nombre");
-        lblNombre.setBounds(30,110,100,25);
-
+        lblNombre.setBounds(80,135,100,25);
         txtNombre = new JTextField();
-        txtNombre.setBounds(150,110,200,25);
+        txtNombre.setBounds(180,135,200,25);
 
         lblApPaterno = new JLabel("Apellido Paterno");
-        lblApPaterno.setBounds(390,110,120,25);
-
+        lblApPaterno.setBounds(420,135,120,25);
         txtApPaterno = new JTextField();
-        txtApPaterno.setBounds(520,110,180,25);
+        txtApPaterno.setBounds(520,135,170,25);
 
         lblApMaterno = new JLabel("Apellido Materno");
-        lblApMaterno.setBounds(730,110,120,25);
-
+        lblApMaterno.setBounds(740,135,120,25);
         txtApMaterno = new JTextField();
-        txtApMaterno.setBounds(860,110,180,25);
+        txtApMaterno.setBounds(860,135,180,25);
 
         lblFechaNacimiento = new JLabel("Fecha Nacimiento");
-        lblFechaNacimiento.setBounds(30,150,120,25);
-
+        lblFechaNacimiento.setBounds(80,180,120,25);
         txtFechaNacimiento = new JTextField();
-        txtFechaNacimiento.setBounds(150,150,180,25);
+        txtFechaNacimiento.setBounds(180,180,170,25);
 
         lblSexo = new JLabel("Sexo");
-        lblSexo.setBounds(370,150,100,25);
-
+        lblSexo.setBounds(390,180,70,25);
         cboSexo = new JComboBox<>();
         cboSexo.addItem("Masculino");
         cboSexo.addItem("Femenino");
-        cboSexo.setBounds(430,150,140,25);
+        cboSexo.setBounds(450,180,150,25);
 
         lblTelefono = new JLabel("Teléfono");
-        lblTelefono.setBounds(610,150,100,25);
-
+        lblTelefono.setBounds(650,180,80,25);
         txtTelefono = new JTextField();
-        txtTelefono.setBounds(700,150,180,25);
+        txtTelefono.setBounds(740,180,180,25);
 
         lblCorreo = new JLabel("Correo");
-        lblCorreo.setBounds(30,190,100,25);
-
+        lblCorreo.setBounds(80,225,100,25);
         txtCorreo = new JTextField();
-        txtCorreo.setBounds(150,190,280,25);
+        txtCorreo.setBounds(180,225,280,25);
 
         lblDireccion = new JLabel("Dirección");
-        lblDireccion.setBounds(460,190,100,25);
-
+        lblDireccion.setBounds(500,225,80,25);
         txtDireccion = new JTextField();
-        txtDireccion.setBounds(540,190,420,25);
+        txtDireccion.setBounds(590,225,370,25);
 
+        
         lblPuntos = new JLabel("Puntos");
-        lblPuntos.setBounds(30,230,100,25);
-
+        lblPuntos.setBounds(80,270,80,25);
         txtPuntos = new JTextField();
-        txtPuntos.setBounds(150,230,120,25);
+        txtPuntos.setBounds(180,270,100,25);
+        txtPuntos.setHorizontalAlignment(JTextField.CENTER);
+        txtPuntos.setText("0");
+        txtPuntos.setEditable(false);
+        txtPuntos.setBackground(Color.WHITE);
 
+        //botone
         btnRegistrar = new JButton("Registrar");
-        btnRegistrar.setBounds(320,230,110,30);
+        btnRegistrar.setBounds(320,270,110,32);
+        //btnRegistrar.setBackground(new Color(46,204,113));
+        //btnRegistrar.setForeground(Color.WHITE);
+        btnRegistrar.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         btnActualizar = new JButton("Actualizar");
-        btnActualizar.setBounds(440,230,110,30);
+        btnActualizar.setBounds(450,270,110,32);
+        btnActualizar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        //btnActualizar.setBackground(new Color(52,152,219));
+        //btnActualizar.setForeground(Color.WHITE);
 
         btnEliminar = new JButton("Eliminar");
-        btnEliminar.setBounds(560,230,110,30);
+        btnEliminar.setBounds(580,270,110,32);
+        btnEliminar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        //btnEliminar.setBackground(new Color(231,76,60));
+        //btnEliminar.setForeground(Color.WHITE);
 
         btnBuscar = new JButton("Buscar");
-        btnBuscar.setBounds(680,230,110,30);
+        btnBuscar.setBounds(710,270,110,32);
+        btnBuscar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        //btnBuscar.setBackground(new Color(241,196,15));
 
         btnListar = new JButton("Listar");
-        btnListar.setBounds(800,230,90,30);
+        btnListar.setBounds(840,270,90,32);
+        btnListar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        //btnListar.setBackground(new Color(155,89,182));
+        //btnListar.setForeground(Color.WHITE);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(900,230,100,30);
+        btnLimpiar.setBounds(950,270,100,32);
+        btnLimpiar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        //btnLimpiar.setBackground(new Color(149,165,166));
+        //btnLimpiar.setForeground(Color.WHITE);
+        
+        //iconos de botones
+        btnRegistrar.setIcon(Iconos.cargar("/imagenes/registrar.png", 20, 20));
+        btnActualizar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
+        btnEliminar.setIcon(Iconos.cargar("/imagenes/eliminar.png", 20, 20));
+        btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
+        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
+        
+        //Color para botones
+        Color boton = new Color(240,240,240);
+        btnRegistrar.setBackground(boton);
+        btnActualizar.setBackground(boton);
+        btnEliminar.setBackground(boton);
+        btnBuscar.setBackground(boton);
+        btnListar.setBackground(boton);
+        btnLimpiar.setBackground(boton);
+        
+        
 
+        //titulo tabla
+        lblListaClientes = new JLabel("LISTADO DE CLIENTES");
+        lblListaClientes.setFont(new Font("Arial", Font.BOLD, 14));
+        lblListaClientes.setBounds(80, 325, 250, 25);
+        
+        
         modeloTabla = new DefaultTableModel();
-
         modeloTabla.addColumn("ID");
-        modeloTabla.addColumn("Documento");
-        modeloTabla.addColumn("Número");
-        modeloTabla.addColumn("Nombre");
-        modeloTabla.addColumn("Apellido P.");
-        modeloTabla.addColumn("Apellido M.");
+        modeloTabla.addColumn("Tipo Doc.");
+        modeloTabla.addColumn("N° Documento");
+        modeloTabla.addColumn("Nombre Completo");
         modeloTabla.addColumn("Teléfono");
         modeloTabla.addColumn("Correo");
         modeloTabla.addColumn("Puntos");
+        modeloTabla.addColumn("Tipo Cliente");
+        modeloTabla.addColumn("Estado");
 
         
         btnRegistrar.addActionListener(e -> registrar());
@@ -219,11 +260,18 @@ public class FrmCliente extends JInternalFrame {
         
         tablaClientes = new JTable(modeloTabla);
 
+        //Mjoras en la tabla
+        tablaClientes.setRowHeight(25);
+        tablaClientes.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD,13));
+        tablaClientes.getTableHeader().setBackground(new Color(52,73,94));
+        tablaClientes.getTableHeader().setForeground(Color.WHITE);
+        
         scroll = new JScrollPane(tablaClientes);
-        scroll.setBounds(30,290,1020,300);
+        scroll.setBounds(80,355,980,230);
+        panel.add(lblListaClientes);
+     
 
         panel.add(lblTitulo);
-
         panel.add(lblId);
         panel.add(txtId);
 
@@ -309,6 +357,12 @@ public class FrmCliente extends JInternalFrame {
             }
             Cliente cli = leerDatos();
         
+            if (controlador.existeDocumento(cli.getNroDocumento())) {
+                Mensajes.advertencia(this, "Ya existe un cliente registrado con ese documento.");
+                txtNumeroDocumento.requestFocus();
+                return;
+            }
+            
             if (controlador.registrarCliente(cli)) {
                 JOptionPane.showMessageDialog(this, "Cliente registrado correctamente");
                 listar();
@@ -323,12 +377,12 @@ public class FrmCliente extends JInternalFrame {
 
     private void actualizar() {
         try {
-            if (!validarCampos()) {
+            if (txtId.getText().trim().isEmpty()) {
+                Mensajes.advertencia(this, "Primero busque un cliente para actualizar.");
+                txtNumeroDocumento.requestFocus();
                 return;
             }
-            
-            if (txtId.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Busque primero un cliente");
+            if (!validarCampos()) {
                 return;
             }
 
@@ -453,26 +507,36 @@ public class FrmCliente extends JInternalFrame {
 
     private void eliminar() {
         if (txtId.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Busque primero un cliente");
+            Mensajes.advertencia(this, "Primero busque el cliente que desea eliminar.");
             return;
         }
 
-        int op = JOptionPane.showConfirmDialog(
-                this,
-                "¿Desea eliminar este cliente?",
-                "Confirmar",
-                JOptionPane.YES_NO_OPTION
-        );
+        int idPersona = Integer.parseInt(txtId.getText().trim());
+    
+        if (!Mensajes.confirmar(this, "¿Está seguro de eliminar este cliente?")) {
+            return;
+        }
 
-        if (op == JOptionPane.YES_OPTION) {
-            int idPersona = Integer.parseInt(txtId.getText().trim());
+        if (controlador.tieneVentasAsociadas(idPersona)) {
 
-            if (controlador.eliminarCliente(idPersona)) {
-                JOptionPane.showMessageDialog(this, "Cliente eliminado correctamente");
+            if (controlador.desactivarCliente(idPersona)) {
+                Mensajes.advertencia(this,
+                    "El cliente tiene ventas registradas.\n"
+                    + "Por seguridad, no se eliminó. Se desactivó para conservar el historial.");
                 listar();
                 limpiar();
             } else {
-                JOptionPane.showMessageDialog(this, "No se pudo eliminar el cliente");
+                Mensajes.error(this, "No se pudo desactivar el cliente.");
+            }
+
+        } else {
+
+            if (controlador.eliminarCliente(idPersona)) {
+                Mensajes.exito(this, "Cliente eliminado correctamente.");
+                listar();
+                limpiar();
+            } else {
+                Mensajes.error(this, "No se pudo eliminar el cliente.");
             }
         }
     }
@@ -506,6 +570,9 @@ public class FrmCliente extends JInternalFrame {
             txtDireccion.setText(cli.getDireccion());
             txtPuntos.setText(String.valueOf(cli.getPuntosAcumulados()));
 
+            txtNumeroDocumento.setEditable(false);
+            btnRegistrar.setEnabled(false);
+            btnActualizar.setEnabled(true);
             } else {
                 JOptionPane.showMessageDialog(this, "Cliente no encontrado");
         }
@@ -516,16 +583,16 @@ public class FrmCliente extends JInternalFrame {
         List<Cliente> lista = controlador.listarClientes();
         for (Cliente cli : lista) {
             modeloTabla.addRow(new Object[]{
-            cli.getIdPersona(),
-            cli.getTipoDocumento(),
-            cli.getNroDocumento(),
-            cli.getNombre(),
-            cli.getApPaterno(),
-            cli.getApMaterno(),
-            cli.getTelefono(),
-            cli.getCorreo(),
-            cli.getPuntosAcumulados()
-            });
+               cli.getIdPersona(),
+               cli.getTipoDocumento(),
+               cli.getNroDocumento(),
+               cli.getNombreCompleto(),
+               cli.getTelefono(),
+               cli.getCorreo(),
+               cli.getPuntosAcumulados(),
+               cli.getTipoCliente(),
+               cli.isEstado() ? "Activo" : "Inactivo"
+           });
         }
     }
     
@@ -539,10 +606,15 @@ public class FrmCliente extends JInternalFrame {
         txtTelefono.setText("");
         txtCorreo.setText("");
         txtDireccion.setText("");
-        txtPuntos.setText("");
+        txtPuntos.setText("0");
+        
    
         cboTipoDocumento.setSelectedIndex(0);
         cboSexo.setSelectedIndex(0);
         txtNumeroDocumento.requestFocus();
+        
+        txtNumeroDocumento.setEditable(true);
+        btnRegistrar.setEnabled(true);
+        btnActualizar.setEnabled(true);
     }
 }

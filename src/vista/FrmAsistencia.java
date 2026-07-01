@@ -14,6 +14,8 @@ import java.util.List;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JInternalFrame;
@@ -25,6 +27,8 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import util.FormularioUtil;
+import util.Mensajes;
 
 /**
  *
@@ -38,13 +42,12 @@ public class FrmAsistencia extends JInternalFrame {
     private JLabel lblTitulo, lblIdAsistencia, lblEmpleado, lblFecha;
     private JLabel lblHoraEntrada, lblHoraSalida, lblEstado, lblObservacion;
 
-    private JTextField txtIdAsistencia, txtFecha, txtHoraEntrada, txtHoraSalida;
+    private JTextField txtIdAsistencia, txtFecha, txtHoraEntrada, txtHoraSalida, txtEstado;
     private JTextArea txtObservacion;
 
-    private JComboBox<String> cboEmpleado, cboEstado;
+    private JComboBox<String> cboEmpleado;
 
-    private JButton btnRegistrar, btnActualizar, btnEliminar, btnBuscar;
-    private JButton btnListar, btnLimpiar;
+    private JButton btnRegistrarEntrada, btnRegistarSalida, btnEliminar, btnBuscar, btnLimpiar;
 
     private JTable tablaAsistencia;
     private DefaultTableModel modeloTabla;
@@ -52,14 +55,14 @@ public class FrmAsistencia extends JInternalFrame {
 
     public FrmAsistencia() {
         iniciarComponentes();
-         cargarEmpleados();
-         listar();
+        cargarEmpleados();
+        listar();
     }
 
     private void iniciarComponentes() {
 
         setTitle("Gestión de Asistencias");
-        setSize(1050, 650);
+        setSize(1200, 700);
         setClosable(true);
         setIconifiable(false);
         setMaximizable(false);
@@ -71,74 +74,72 @@ public class FrmAsistencia extends JInternalFrame {
 
         lblTitulo = new JLabel("GESTIÓN DE ASISTENCIAS");
         lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
-        lblTitulo.setBounds(320, 15, 330, 30);
+        lblTitulo.setBounds(390, 20, 420, 35);
 
         lblIdAsistencia = new JLabel("ID Asistencia:");
-        lblIdAsistencia.setBounds(40, 80, 130, 25);
+        lblIdAsistencia.setBounds(70, 90, 100, 25);
         txtIdAsistencia = new JTextField();
-        txtIdAsistencia.setBounds(170, 80, 170, 25);
+        txtIdAsistencia.setBounds(180, 90, 180, 25);
+        //txtIdAsistencia.setEditable(false);
 
         lblEmpleado = new JLabel("Empleado:");
-        lblEmpleado.setBounds(380, 80, 120, 25);
+        lblEmpleado.setBounds(430, 90,90, 25);
         cboEmpleado = new JComboBox<>();
         cboEmpleado.addItem("Seleccione");
-        cboEmpleado.setBounds(500, 80, 260, 25);
+        cboEmpleado.setBounds(530, 90, 350, 25);
 
         lblFecha = new JLabel("Fecha:");
-        lblFecha.setBounds(40, 125, 130, 25);
+        lblFecha.setBounds(70, 135, 100, 25);
         txtFecha = new JTextField();
-        txtFecha.setBounds(170, 125, 170, 25);
+        txtFecha.setBounds(180, 135, 180, 25);
         txtFecha.setToolTipText("Formato: dd/MM/yyyy");
+        txtFecha.setText(new SimpleDateFormat("dd/MM/yyyy").format(new Date()));
+        //txtFecha.setEditable(false);
 
         lblHoraEntrada = new JLabel("Hora Entrada:");
-        lblHoraEntrada.setBounds(380, 125, 120, 25);
+        lblHoraEntrada.setBounds(430, 135, 100, 25);
         txtHoraEntrada = new JTextField();
-        txtHoraEntrada.setBounds(500, 125, 170, 25);
+        txtHoraEntrada.setBounds(530, 135, 150, 25);
         txtHoraEntrada.setToolTipText("Formato: HH:mm:ss");
+        txtHoraEntrada.setText(new SimpleDateFormat("HH:mm:ss").format(new Date()));
+        //txtHoraEntrada.setEditable(false);
 
         lblHoraSalida = new JLabel("Hora Salida:");
-        lblHoraSalida.setBounds(40, 170, 130, 25);
+        lblHoraSalida.setBounds(70, 180, 100, 25);
         txtHoraSalida = new JTextField();
-        txtHoraSalida.setBounds(170, 170, 170, 25);
+        txtHoraSalida.setBounds(180, 180, 180, 25);
         txtHoraSalida.setToolTipText("Formato: HH:mm:ss");
 
         lblEstado = new JLabel("Estado:");
-        lblEstado.setBounds(380, 170, 120, 25);
-        cboEstado = new JComboBox<>();
-        cboEstado.addItem("Presente");
-        cboEstado.addItem("Tarde");
-        cboEstado.addItem("Falta");
-        cboEstado.addItem("Justificado");
-        cboEstado.setBounds(500, 170, 170, 25);
+        lblEstado.setBounds(720, 135, 70, 25);
+        txtEstado = new JTextField();
+        txtEstado.setBounds(800, 135, 170, 25);
+        FormularioUtil.soloLectura(txtEstado);
 
         lblObservacion = new JLabel("Observación:");
-        lblObservacion.setBounds(40, 215, 130, 25);
-
+        lblObservacion.setBounds(70, 225, 100, 25);
         txtObservacion = new JTextArea();
         txtObservacion.setLineWrap(true);
         txtObservacion.setWrapStyleWord(true);
-
         scrollObservacion = new JScrollPane(txtObservacion);
-        scrollObservacion.setBounds(170, 215, 500, 60);
+        scrollObservacion.setBounds(180, 225, 790, 70);
 
-        btnRegistrar = new JButton("Registrar");
-        btnRegistrar.setBounds(80, 310, 110, 30);
+        btnRegistrarEntrada = new JButton("Registrar Entrada");
+        btnRegistrarEntrada.setBounds(180, 320, 160, 32);
 
-        btnActualizar = new JButton("Actualizar");
-        btnActualizar.setBounds(200, 310, 110, 30);
-
+        btnRegistarSalida = new JButton("Registrar Salida");
+        btnRegistarSalida.setBounds(360, 320, 160, 32);
+    
         btnEliminar = new JButton("Eliminar");
-        btnEliminar.setBounds(320, 310, 110, 30);
+        btnEliminar.setBounds(540, 320, 110, 32);
 
         btnBuscar = new JButton("Buscar");
-        btnBuscar.setBounds(440, 310, 110, 30);
-
-        btnListar = new JButton("Listar");
-        btnListar.setBounds(560, 310, 90, 30);
+        btnBuscar.setBounds(670, 320, 110, 32);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(660, 310, 100, 30);
+        btnLimpiar.setBounds(800, 320, 110, 32);
 
+        
         modeloTabla = new DefaultTableModel();
         modeloTabla.addColumn("ID Asistencia");
         modeloTabla.addColumn("Empleado");
@@ -150,13 +151,12 @@ public class FrmAsistencia extends JInternalFrame {
 
         tablaAsistencia = new JTable(modeloTabla);
         scrollTabla = new JScrollPane(tablaAsistencia);
-        scrollTabla.setBounds(40, 370, 850, 160);
+        scrollTabla.setBounds(50, 380, 1080, 220);
 
-        btnRegistrar.addActionListener(e -> registrar());
-        btnActualizar.addActionListener(e -> actualizar());
+        btnRegistrarEntrada.addActionListener(e -> registrarEntrada());
+        btnRegistarSalida.addActionListener(e -> registrarSalida());
         btnEliminar.addActionListener(e -> eliminar());
         btnBuscar.addActionListener(e -> buscar());
-        btnListar.addActionListener(e -> listar());
         btnLimpiar.addActionListener(e -> limpiar());
 
         panel.add(lblTitulo);
@@ -171,15 +171,14 @@ public class FrmAsistencia extends JInternalFrame {
         panel.add(lblHoraSalida);
         panel.add(txtHoraSalida);
         panel.add(lblEstado);
-        panel.add(cboEstado);
+        panel.add(txtEstado);
         panel.add(lblObservacion);
         panel.add(scrollObservacion);
 
-        panel.add(btnRegistrar);
-        panel.add(btnActualizar);
+        panel.add(btnRegistrarEntrada);
+        panel.add(btnRegistarSalida);
         panel.add(btnEliminar);
         panel.add(btnBuscar);
-        panel.add(btnListar);
         panel.add(btnLimpiar);
 
         panel.add(scrollTabla);
@@ -207,25 +206,33 @@ public class FrmAsistencia extends JInternalFrame {
     }
 
     private Asistencia leerDatos() throws Exception {
-        Asistencia asistencia = new Asistencia();
-    
-        asistencia.setEmpleado(obtenerEmpleadoSeleccionado());
-        asistencia.setFecha(new java.text.SimpleDateFormat("dd/MM/yyyy").parse(txtFecha.getText().trim()));
-        asistencia.setHoraEntrada(txtHoraEntrada.getText().trim());
-        asistencia.setHoraSalida(txtHoraSalida.getText().trim());
-        asistencia.setEstado(cboEstado.getSelectedItem().toString());
-        asistencia.setObservacion(txtObservacion.getText().trim());
+       Asistencia asistencia = new Asistencia();
 
-        return asistencia;
+       asistencia.setEmpleado(obtenerEmpleadoSeleccionado());
+       asistencia.setFecha(new SimpleDateFormat("dd/MM/yyyy").parse(txtFecha.getText().trim()));
+       asistencia.setHoraEntrada(txtHoraEntrada.getText().trim());
+       asistencia.setHoraSalida(txtHoraSalida.getText().trim());
+       asistencia.setObservacion(txtObservacion.getText().trim());
+
+       txtEstado.setText(asistencia.getEstado());
+
+       return asistencia;
     }
 
-    private void registrar() {
+    private void registrarEntrada() {
         try {
             if (!validarCampos()) {
                 return;
             }
             Asistencia asistencia = leerDatos();
 
+            if (controlador.existeAsistenciaHoy(
+                asistencia.getEmpleado().getIdPersona(),
+                asistencia.getFecha())) {
+                Mensajes.advertencia(this,"Este empleado ya tiene una asistencia registrada para la fecha actual.");
+                return;
+            }
+            
             if (asistencia.getEmpleado() == null) {
                 JOptionPane.showMessageDialog(this, "Seleccione un empleado");
             return;
@@ -244,7 +251,7 @@ public class FrmAsistencia extends JInternalFrame {
         }
     }
 
-    private void actualizar() {
+    private void registrarSalida() {
         try {
             if (!validarCampos()) {
             return;
@@ -264,59 +271,69 @@ public class FrmAsistencia extends JInternalFrame {
         } else {
             JOptionPane.showMessageDialog(this, "No se pudo actualizar asistencia");
         }
+        
+        if ("Salida registrada".equals(txtEstado.getText())) {
+            Mensajes.advertencia(this,"La salida ya fue registrada.");
+            return;
+        }
+        
+        if ("Falta".equals(txtEstado.getText())) {
+            Mensajes.advertencia(this,"No se puede registrar la salida de una asistencia marcada como falta.");
+            return;
+        }
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Revise fecha u horas. Formato fecha: dd/MM/yyyy, hora: HH:mm:ss");
         }
     }
 
-    //Validacipnes 
     private boolean validarCampos() {
 
         if (cboEmpleado.getSelectedIndex() == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un empleado");
+            Mensajes.advertencia(this, "Seleccione un empleado.");
             cboEmpleado.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtFecha.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la fecha");
+            Mensajes.advertencia(this, "Ingrese la fecha.");
             txtFecha.requestFocus();
             return false;
         }
 
         if (!Validaciones.fechaValida(txtFecha.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "La fecha debe tener formato dd/MM/yyyy");
+            Mensajes.advertencia(this, "La fecha debe tener formato dd/MM/yyyy.");
             txtFecha.requestFocus();
             return false;
         }
 
-        if (Validaciones.estaVacio(txtHoraEntrada.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la hora de entrada");
+        // Hora de entrada (opcional)
+        if (!Validaciones.estaVacio(txtHoraEntrada.getText())
+            && !Validaciones.horaValida(txtHoraEntrada.getText().trim())) {
+
+            Mensajes.advertencia(this, "La hora de entrada debe tener formato HH:mm:ss.");
             txtHoraEntrada.requestFocus();
             return false;
         }
 
-        if (!Validaciones.horaValida(txtHoraEntrada.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "La hora de entrada debe tener formato HH:mm:ss");
+        // Hora de salida (opcional)
+        if (!Validaciones.estaVacio(txtHoraSalida.getText())
+            && !Validaciones.horaValida(txtHoraSalida.getText().trim())) {
+            Mensajes.advertencia(this, "La hora de salida debe tener formato HH:mm:ss.");
+            txtHoraSalida.requestFocus();
+            return false;
+        }
+
+        // Si hay hora de salida, debe existir hora de entrada
+        if (Validaciones.estaVacio(txtHoraEntrada.getText())
+            && !Validaciones.estaVacio(txtHoraSalida.getText())) {
+            Mensajes.advertencia(this,"No puede registrar una hora de salida sin una hora de entrada.");
             txtHoraEntrada.requestFocus();
-            return false;
-        }
-
-        if (Validaciones.estaVacio(txtHoraSalida.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la hora de salida");
-            txtHoraSalida.requestFocus();
-            return false;
-        }
-
-        if (!Validaciones.horaValida(txtHoraSalida.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "La hora de salida debe tener formato HH:mm:ss");
-            txtHoraSalida.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtObservacion.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese una observación");
+            Mensajes.advertencia(this, "Ingrese una observación.");
             txtObservacion.requestFocus();
             return false;
         }
@@ -326,7 +343,7 @@ public class FrmAsistencia extends JInternalFrame {
 
     private void eliminar() {
         if (txtIdAsistencia.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Busque primero una asistencia");
+            Mensajes.advertencia(this, "Busque primero una asistencia ID");
             return;
         }
 
@@ -360,12 +377,12 @@ public class FrmAsistencia extends JInternalFrame {
                 txtFecha.setText(new java.text.SimpleDateFormat("dd/MM/yyyy").format(asistencia.getFecha()));
                 txtHoraEntrada.setText(asistencia.getHoraEntrada());
                 txtHoraSalida.setText(asistencia.getHoraSalida());
-            cboEstado.setSelectedItem(asistencia.getEstado());
-            txtObservacion.setText(asistencia.getObservacion());
+                txtEstado.setText(asistencia.getEstado());
+                txtObservacion.setText(asistencia.getObservacion());
 
-            if (asistencia.getEmpleado() != null) {
-                cboEmpleado.setSelectedItem(
-                        asistencia.getEmpleado().getNombre() + " " + asistencia.getEmpleado().getApPaterno()
+                if (asistencia.getEmpleado() != null) {
+                    cboEmpleado.setSelectedItem(
+                    asistencia.getEmpleado().getNombre() + " " + asistencia.getEmpleado().getApPaterno()
                     );
                 }
             } else {
@@ -383,12 +400,27 @@ public class FrmAsistencia extends JInternalFrame {
         List<Asistencia> lista = controlador.listarAsistencias();
 
         for (Asistencia a : lista) {
+
+            String horaEntrada = a.getHoraEntrada() == null || a.getHoraEntrada().isBlank()
+                    ? ""
+                    : a.getHoraEntrada();
+
+            String horaSalida;
+
+            if (a.getEstado().equals("Falta")) {
+                horaSalida = "No aplica";
+            } else {
+                horaSalida = a.getHoraSalida() == null || a.getHoraSalida().isBlank()
+                        ? "Sin salida"
+                        : a.getHoraSalida();
+            }
+
             modeloTabla.addRow(new Object[]{
                 a.getIdAsistencia(),
                 a.getEmpleado().getNombre() + " " + a.getEmpleado().getApPaterno(),
-                a.getFecha(),
-                a.getHoraEntrada(),
-                a.getHoraSalida(),
+                new SimpleDateFormat("dd/MM/yyyy").format(a.getFecha()),
+                horaEntrada,
+                horaSalida,
                 a.getEstado(),
                 a.getObservacion()
             });
@@ -397,16 +429,19 @@ public class FrmAsistencia extends JInternalFrame {
 
     private void limpiar() {
         txtIdAsistencia.setText("");
-        txtFecha.setText("");
-        txtHoraEntrada.setText("");
+        txtFecha.setText(new SimpleDateFormat("dd/MM/yyyy").format(new Date()));
+        txtHoraEntrada.setText(new SimpleDateFormat("HH:mm:ss").format(new Date()));
         txtHoraSalida.setText("");
         txtObservacion.setText("");
+        txtEstado.setText("");
 
         if (cboEmpleado.getItemCount() > 0) {
             cboEmpleado.setSelectedIndex(0);
         }
 
-        cboEstado.setSelectedIndex(0);
+        txtIdAsistencia.setEditable(true);
+        btnRegistrarEntrada.setEnabled(true);
+
         txtIdAsistencia.requestFocus();
     }
 }

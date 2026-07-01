@@ -15,7 +15,6 @@ public class Proveedor extends Persona {
 
     private String ruc;
     private String razonSocial;
-    private String contacto;
 
     // Relación con Compra
     private ArrayList<Compra> compras;
@@ -26,7 +25,6 @@ public class Proveedor extends Persona {
 
     public Proveedor(String ruc,
                      String razonSocial,
-                     String contacto,
                      ArrayList<Compra> compras,
                      int idPersona,
                      String tipoDocumento,
@@ -49,7 +47,6 @@ public class Proveedor extends Persona {
 
         this.ruc = ruc;
         this.razonSocial = razonSocial;
-        this.contacto = contacto;
         this.compras = compras;
     }
 
@@ -69,19 +66,28 @@ public class Proveedor extends Persona {
         this.razonSocial = razonSocial;
     }
 
-    public String getContacto() {
-        return contacto;
-    }
-
-    public void setContacto(String contacto) {
-        this.contacto = contacto;
-    }
-
     public ArrayList<Compra> getCompras() {
         return compras;
     }
 
     public void setCompras(ArrayList<Compra> compras) {
         this.compras = compras;
+    }
+
+    public String getNombreCompleto() {
+        return getNombre() + " " + getApPaterno() + " " + getApMaterno();
+    }
+
+    public boolean tieneRucValido() {
+        return ruc != null && ruc.matches("\\d{11}");
+    }
+
+    public boolean tieneCompras() {
+        return compras != null && !compras.isEmpty();
+    }
+
+    @Override
+    public String toString() {
+        return razonSocial;
     }
 }

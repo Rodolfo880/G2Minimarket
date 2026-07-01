@@ -11,6 +11,7 @@ import javax.swing.JInternalFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import util.Iconos;
 
 /**
  *
@@ -48,37 +49,30 @@ public class Principal extends JFrame {
     // Opciones Reportes
     private JMenuItem itemReporte;
 
-    // Opciones Ayuda
-    private JMenuItem itemAcerca;
-
     public Principal() {
-        iniciarComponentes();
-        setTitle("Sistema de Gestión de Minimarket");
-
-        setSize(1200, 700);   // Ajusta el tamaño a tu gusto
-        setResizable(false);
-        setLocationRelativeTo(null); // Centrar la ventana
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);    
-    }
-
-    private void iniciarComponentes() {
-        setTitle("Sistema de Gestión de Minimarket");
-        setSize(1200, 700);
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        escritorio = new JDesktopPane();
-        crearMenu();
-        add(escritorio, BorderLayout.CENTER);
+        init();  
     }
     
-    private void abrirFormulario(JInternalFrame frm) {
-        for (JInternalFrame frame : escritorio.getAllFrames()) {
-            frame.dispose();
-        }
-        escritorio.add(frm);
-        frm.setSize(escritorio.getWidth(), escritorio.getHeight());
-        frm.setLocation(0, 0);
+    private void init() {
+        setTitle("Sistema de Gestión de Minimarket");
+        setSize(1200,700);
+        setLocationRelativeTo(null);
+        setResizable(false);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        escritorio = new JDesktopPane();
+        add(escritorio, BorderLayout.CENTER);
+        crearMenu();
+    }
+   
+    private void abrirFormulario(JInternalFrame frm){
+        escritorio.removeAll();
+        escritorio.repaint();
+        frm.setBorder(null);
         frm.setVisible(true);
+        escritorio.add(frm);
+        try{
+            frm.setMaximum(true);
+        }catch(Exception e){}
     }
 
     private void crearMenu() {
@@ -89,25 +83,21 @@ public class Principal extends JFrame {
         menuArchivo = new JMenu("Archivo");
 
         // Mantenimiento
-        itemEmpleado = new JMenuItem("Empleado");
-        itemCliente = new JMenuItem("Cliente");
-        itemProveedor = new JMenuItem("Proveedor");
-        itemCategoria = new JMenuItem("Categoría");
-        itemProducto = new JMenuItem("Producto");
-        itemInventario = new JMenuItem("Inventario");
-        itemUsuario = new JMenuItem("Usuario");
+        itemEmpleado = new JMenuItem("Empleado", Iconos.cargar("/imagenes/empleado.png", 20, 20));
+        itemCliente = new JMenuItem("Cliente", Iconos.cargar("/imagenes/cliente.png", 20, 20));
+        itemProveedor = new JMenuItem("Proveedor", Iconos.cargar("/imagenes/proveedor.png", 20, 20));
+        itemCategoria = new JMenuItem("Categoría", Iconos.cargar("/imagenes/categoria.png", 20, 20));
+        itemProducto = new JMenuItem("Producto", Iconos.cargar("/imagenes/producto.png", 20, 20));
+        itemInventario = new JMenuItem("Inventario", Iconos.cargar("/imagenes/inventario.png", 20, 20));
+        itemUsuario = new JMenuItem("Usuario", Iconos.cargar("/imagenes/usuario.png", 20, 20));
 
         // Procesos
-        itemCompra = new JMenuItem("Compra");
-        itemVenta = new JMenuItem("Venta");
-        itemAsistencia = new JMenuItem("Asistencia");
-
-        // Reportes
-        itemReporte = new JMenuItem("Reportes");
-        
-        // Archivo
-        itemCerrarSesion = new JMenuItem("Cerrar sesión");
-        itemSalir = new JMenuItem("Salir");
+        itemCompra = new JMenuItem("Compra", Iconos.cargar("/imagenes/compra.png", 20, 20));
+        itemVenta = new JMenuItem("Venta", Iconos.cargar("/imagenes/venta.png", 20, 20));
+        itemAsistencia = new JMenuItem("Asistencia", Iconos.cargar("/imagenes/asistencia.png", 20, 20));
+        itemReporte = new JMenuItem("Reportes", Iconos.cargar("/imagenes/reporte.png", 20, 20));
+        itemCerrarSesion = new JMenuItem("Cerrar sesión", Iconos.cargar("/imagenes/cerrar_sesion.png", 20, 20));
+        itemSalir = new JMenuItem("Salir", Iconos.cargar("/imagenes/salir.png", 20, 20));
 
         //ARCHIVO
         menuArchivo.add(itemCerrarSesion);

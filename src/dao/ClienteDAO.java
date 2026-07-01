@@ -75,6 +75,9 @@ public class ClienteDAO {
 
             psCliente.executeUpdate();
 
+            rs.close();
+            psPersona.close();
+            psCliente.close();
             cn.commit();
             return true;
 
@@ -155,6 +158,8 @@ public class ClienteDAO {
 
             psCliente.executeUpdate();
 
+            psPersona.close();
+            psCliente.close();
             cn.commit();
             return true;
 
@@ -193,8 +198,11 @@ public class ClienteDAO {
 
             PreparedStatement psPersona = cn.prepareStatement(sqlPersona);
             psPersona.setInt(1, idPersona);
+            
             psPersona.executeUpdate();
 
+            psCliente.close();
+            psPersona.close();
             cn.commit();
             return true;
 
@@ -261,6 +269,9 @@ public class ClienteDAO {
                 cli.setEstado(rs.getBoolean("estado"));
                 cli.setPuntosAcumulados(rs.getInt("puntosAcumulados"));
 
+                rs.close();
+                ps.close();
+                ConexionBD.cerrar(cn);
                 return cli;
             }
         } catch (SQLException e) {
@@ -315,6 +326,9 @@ public class ClienteDAO {
 
                 lista.add(cli);
             }
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
         } catch (SQLException e) {
             System.out.println("Error listar clientes: " + e.getMessage());
         }
@@ -332,11 +346,71 @@ public class ClienteDAO {
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                return rs.getInt(1) > 0;
+                boolean existe = rs.getInt(1) > 0;
+
+                rs.close();
+                ps.close();
+                ConexionBD.cerrar(cn);
+                                
+                return existe;
             }
         } catch (SQLException e) {
             System.out.println("Error verificar documento cliente: " + e.getMessage());
         }
         return false;
+    }
+    
+    public boolean tieneVentasAsociadas(int idPersona) {
+
+        String sql = "SELECT COUNT(*) FROM Venta WHERE idCliente = ?";
+
+        try {
+            Connection cn = ConexionBD.conectar();
+            PreparedStatement ps = cn.prepareStatement(sql);
+    
+            ps.setInt(1, idPersona);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                boolean tieneVentas = rs.getInt(1) > 0;
+
+                rs.close();
+                ps.close();
+                ConexionBD.cerrar(cn);
+    
+                return tieneVentas;
+            }
+
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+        } catch (SQLException e) {
+            System.out.println("Error verificar ventas del cliente: " + e.getMessage());
+        }
+    
+        return false;
+    }
+    
+    public boolean desactivar(int idPersona) {
+        String sql = "UPDATE Persona SET estado = 0 WHERE idPersona = ?";
+
+        try {
+            Connection cn = ConexionBD.conectar();
+            PreparedStatement ps = cn.prepareStatement(sql);
+
+            ps.setInt(1, idPersona);
+            ps.executeUpdate();
+
+            ps.close();
+            ConexionBD.cerrar(cn);
+    
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("Error desactivar cliente: " + e.getMessage());
+            return false;
+        }
     }
 }

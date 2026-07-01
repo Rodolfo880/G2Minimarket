@@ -87,4 +87,33 @@ public class Compra {
     public void setDetallesCompra(ArrayList<DetalleCompra> detallesCompra) {
         this.detallesCompra = detallesCompra;
     }
+
+    //metodos
+    public void agregarDetalle(DetalleCompra detalle) {
+        detallesCompra.add(detalle);
+        calcularTotal();
+    }
+
+    public void eliminarDetalle(DetalleCompra detalle) {
+        detallesCompra.remove(detalle);
+        calcularTotal();
+    }
+
+    public void calcularTotal() {
+
+        total = 0;
+
+        for (DetalleCompra detalle : detallesCompra) {
+            total += detalle.getSubtotal();
+        }
+    }
+
+    public int cantidadProductos() {
+        return detallesCompra.size();
+    }
+
+    @Override
+    public String toString() {
+        return "Compra N° " + idCompra;
+    }
 }

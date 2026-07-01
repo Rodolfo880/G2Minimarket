@@ -24,6 +24,7 @@ public class Inventario {
 
     public Inventario() {
         productos = new ArrayList<>();
+        fechaActualizacion = new Date();
     }
 
     public Inventario(int idInventario,
@@ -97,5 +98,31 @@ public class Inventario {
 
     public void setProductos(ArrayList<Producto> productos) {
         this.productos = productos;
+    }
+    
+    public Producto buscarProducto(String codigo) {
+        if (codigo == null) {
+            return null;
+        }
+        for (Producto pro : productos) {
+            if (pro.getCodigo().equalsIgnoreCase(codigo)) {
+                return pro;
+            }
+        }
+        return null;
+    }
+
+    public int calcularCantidadProductos() {
+        return productos.size();
+    }
+
+    public void verificarStock() {
+        if (stockActual == 0) {
+            estado = "Sin stock";
+        } else if (stockActual <= stockMinimo) {
+            estado = "Stock bajo";
+        } else {
+            estado = "Normal";
+        }
     }
 }

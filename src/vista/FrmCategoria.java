@@ -23,6 +23,8 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import util.Iconos;
+import util.Mensajes;
 
 /**
  *
@@ -64,51 +66,60 @@ public class FrmCategoria extends JInternalFrame{
 
         lblTitulo = new JLabel("GESTIÓN DE CATEGORÍAS");
         lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
-        lblTitulo.setBounds(280, 15, 320, 30);
+        lblTitulo.setBounds(420, 25, 400, 35);
 
         lblIdCategoria = new JLabel("ID Categoría:");
-        lblIdCategoria.setBounds(40, 80, 120, 25);
+        lblIdCategoria.setBounds(180, 100, 120, 25);
         txtIdCategoria = new JTextField();
-        txtIdCategoria.setBounds(160, 80, 170, 25);
+        txtIdCategoria.setBounds(300, 100, 180, 25);
+        txtIdCategoria.setEditable(true);
+        txtIdCategoria.setBackground(Color.WHITE);
 
         lblNombre = new JLabel("Nombre:");
-        lblNombre.setBounds(380, 80, 120, 25);
+        lblNombre.setBounds(550, 100, 100, 25);
         txtNombre = new JTextField();
-        txtNombre.setBounds(500, 80, 250, 25);
+        txtNombre.setBounds(650, 100, 300, 25);
 
         lblDescripcion = new JLabel("Descripción:");
-        lblDescripcion.setBounds(40, 125, 120, 25);
+        lblDescripcion.setBounds(180, 150, 120, 25);
         txtDescripcion = new JTextArea();
         txtDescripcion.setLineWrap(true);
         txtDescripcion.setWrapStyleWord(true);
-
         scrollDescripcion = new JScrollPane(txtDescripcion);
-        scrollDescripcion.setBounds(160, 125, 590, 70);
+        scrollDescripcion.setBounds(300, 150, 650, 80);
 
         lblEstado = new JLabel("Estado:");
-        lblEstado.setBounds(40, 215, 120, 25);
+        lblEstado.setBounds(180, 250, 120, 25);
         cboEstado = new JComboBox<>();
         cboEstado.addItem("Activo");
         cboEstado.addItem("Inactivo");
-        cboEstado.setBounds(160, 215, 170, 25);
+        cboEstado.setBounds(300, 250, 180, 25);
 
         btnRegistrar = new JButton("Registrar");
-        btnRegistrar.setBounds(40, 270, 110, 30);
+        btnRegistrar.setBounds(220, 320, 110, 32);
 
         btnActualizar = new JButton("Actualizar");
-        btnActualizar.setBounds(160, 270, 110, 30);
+        btnActualizar.setBounds(350, 320, 110, 32);
 
         btnEliminar = new JButton("Eliminar");
-        btnEliminar.setBounds(280, 270, 110, 30);
+        btnEliminar.setBounds(480, 320, 110, 32);
 
         btnBuscar = new JButton("Buscar");
-        btnBuscar.setBounds(400, 270, 110, 30);
+        btnBuscar.setBounds(610, 320, 110, 32);
 
         btnListar = new JButton("Listar");
-        btnListar.setBounds(520, 270, 90, 30);
+        btnListar.setBounds(740, 320, 100, 32);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(620, 270, 100, 30);
+        btnLimpiar.setBounds(860, 320, 100, 32);
+        
+        //iconos de botones
+        btnRegistrar.setIcon(Iconos.cargar("/imagenes/registrar.png", 20, 20));
+        btnActualizar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
+        btnEliminar.setIcon(Iconos.cargar("/imagenes/eliminar.png", 20, 20));
+        btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
+        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
 
         modeloTabla = new DefaultTableModel();
         modeloTabla.addColumn("ID Categoría");
@@ -118,7 +129,12 @@ public class FrmCategoria extends JInternalFrame{
 
         tablaCategoria = new JTable(modeloTabla);
         scrollTabla = new JScrollPane(tablaCategoria);
-        scrollTabla.setBounds(40, 330, 760, 170);
+        scrollTabla.setBounds(90, 390, 980, 210);
+        tablaCategoria.setRowHeight(25);
+        tablaCategoria.getTableHeader().setReorderingAllowed(false);
+        tablaCategoria.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tablaCategoria.setAutoCreateRowSorter(true);
+        tablaCategoria.setFillsViewportHeight(true);
 
         btnRegistrar.addActionListener(e -> registrar());
         btnActualizar.addActionListener(e -> actualizar());
@@ -167,18 +183,18 @@ public class FrmCategoria extends JInternalFrame{
         }
         Categoria cat = leerDatos();
     
-        if (cat.getNombre().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese el nombre de la categoría");
+        if (controlador.existeNombre(cat.getNombre())) {
+            Mensajes.advertencia(this,"Ya existe una categoría con ese nombre.");
             txtNombre.requestFocus();
             return;
         }
 
         if (controlador.registrarCategoria(cat)) {
-            JOptionPane.showMessageDialog(this, "Categoría registrada correctamente");
+            Mensajes.exito(this, "Categoría registrada correctamente");
             listar();
             limpiar();
         } else {
-            JOptionPane.showMessageDialog(this, "No se pudo registrar la categoría");
+            Mensajes.error(this, "No se pudo registrar la categoría");
         }
     }
 
@@ -187,19 +203,25 @@ public class FrmCategoria extends JInternalFrame{
             return;
         }
         if (txtIdCategoria.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Busque primero una categoría");
+            Mensajes.advertencia(this, "Busque primero una categoría");
             return;
         }
 
         Categoria cat = leerDatos();
         cat.setIdCategoria(Integer.parseInt(txtIdCategoria.getText().trim()));
     
+        Categoria actual = controlador.buscarPorId(cat.getIdCategoria());
+
+        if(actual==null){
+            Mensajes.error(this,"La categoría ya no existe.");
+            return;
+        }
         if (controlador.actualizarCategoria(cat)) {
-            JOptionPane.showMessageDialog(this, "Categoría actualizada correctamente");
+            Mensajes.exito(this, "Categoría actualizada correctamente");
             listar();
             limpiar();
         } else {
-            JOptionPane.showMessageDialog(this, "No se pudo actualizar la categoría");
+            Mensajes.error(this, "No se pudo actualizar la categoría");
         }
     }
 
@@ -207,19 +229,19 @@ public class FrmCategoria extends JInternalFrame{
     private boolean validarCampos() {
 
         if (Validaciones.estaVacio(txtNombre.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el nombre de la categoría");
+            Mensajes.advertencia(this, "Ingrese el nombre de la categoría");
             txtNombre.requestFocus();
             return false;
         }
     
         if (!Validaciones.soloLetras(txtNombre.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El nombre de la categoría solo debe contener letras");
+            Mensajes.advertencia(this, "El nombre de la categoría solo debe contener letras");
             txtNombre.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtDescripcion.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la descripción");
+            Mensajes.advertencia(this, "Ingrese la descripción");
             txtDescripcion.requestFocus();
             return false;
         }
@@ -229,37 +251,52 @@ public class FrmCategoria extends JInternalFrame{
 
     private void eliminar() {
         if (txtIdCategoria.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Busque primero una categoría");
+            Mensajes.advertencia(this, "Primero busque la categoría que desea eliminar.");
             return;
         }
 
-        int op = JOptionPane.showConfirmDialog(
-                this,
-                "¿Desea eliminar esta categoría?",
-                "Confirmar",
-                JOptionPane.YES_NO_OPTION
-        );
+        int id = Integer.parseInt(txtIdCategoria.getText().trim());
 
-        if (op == JOptionPane.YES_OPTION) {
-            int id = Integer.parseInt(txtIdCategoria.getText().trim());
+        if (!Mensajes.confirmar(this, "¿Está seguro de eliminar esta categoría?")) {
+            return;
+        }
 
-            if (controlador.eliminarCategoria(id)) {
-                JOptionPane.showMessageDialog(this, "Categoría eliminada correctamente");
+        if (controlador.tieneProductosAsociados(id)) {
+
+            if (controlador.desactivarCategoria(id)) {
+                Mensajes.advertencia(this,
+                        "La categoría tiene productos asociados.\n"
+                        + "Por seguridad, no se eliminó. Se desactivó para conservar el historial.");
                 listar();
                 limpiar();
             } else {
-                JOptionPane.showMessageDialog(this, "No se pudo eliminar la categoría");
+                Mensajes.error(this, "No se pudo desactivar la categoría.");
+            }
+
+        } else {
+
+            if (controlador.eliminarCategoria(id)) {
+                Mensajes.exito(this, "Categoría eliminada correctamente.");
+                listar();
+                limpiar();
+            } else {
+                Mensajes.error(this, "No se pudo eliminar la categoría.");
             }
         }
     }
 
     private void buscar() {
         if (txtIdCategoria.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese el ID de la categoría");
+            Mensajes.advertencia(this, "Ingrese el ID de la categoría");
             txtIdCategoria.requestFocus();
             return;
         }
 
+        if(!Validaciones.enteroValido(txtIdCategoria.getText())){
+            Mensajes.error(this,"No existe una categoría con el ID ingresado.");
+            return;
+        }
+        
         int id = Integer.parseInt(txtIdCategoria.getText().trim());
 
         Categoria cat = controlador.buscarPorId(id);
@@ -268,6 +305,9 @@ public class FrmCategoria extends JInternalFrame{
             txtNombre.setText(cat.getNombre());
             txtDescripcion.setText(cat.getDescripcion());
             cboEstado.setSelectedItem(cat.isEstado() ? "Activo" : "Inactivo");
+            txtIdCategoria.setEditable(false);
+            btnRegistrar.setEnabled(false);
+            btnActualizar.setEnabled(true);
         } else {
             JOptionPane.showMessageDialog(this, "Categoría no encontrada");
         }
@@ -293,7 +333,10 @@ public class FrmCategoria extends JInternalFrame{
         txtNombre.setText("");
         txtDescripcion.setText("");
         cboEstado.setSelectedIndex(0);
-        txtIdCategoria.requestFocus();
+        txtNombre.requestFocus();
+        
+        txtIdCategoria.setEditable(true);
+        btnRegistrar.setEnabled(true);
+        btnActualizar.setEnabled(true);
     }
-
 }

@@ -19,7 +19,7 @@ public class ConexionBD {
             + "trustServerCertificate=true;";
 
     private static final String USUARIO = "sa";
-    private static final String PASSWORD = "71967573";
+    private static final String PASSWORD = "12345678";
 
     public static Connection conectar() {
         try {

@@ -18,11 +18,9 @@ public class DetalleCompra {
     // Relación con Producto
     private Producto producto;
 
-    // Constructor vacío
     public DetalleCompra() {
     }
 
-    // Constructor con parámetros
     public DetalleCompra(int idDetalleCompra,
                          int cantidad,
                          double precioCompra,
@@ -32,11 +30,10 @@ public class DetalleCompra {
         this.idDetalleCompra = idDetalleCompra;
         this.cantidad = cantidad;
         this.precioCompra = precioCompra;
-        this.subtotal = subtotal;
         this.producto = producto;
-    }
 
-    // Getters y Setters
+        calcularSubtotal();
+    }
 
     public int getIdDetalleCompra() {
         return idDetalleCompra;
@@ -52,6 +49,7 @@ public class DetalleCompra {
 
     public void setCantidad(int cantidad) {
         this.cantidad = cantidad;
+        calcularSubtotal();
     }
 
     public double getPrecioCompra() {
@@ -60,14 +58,11 @@ public class DetalleCompra {
 
     public void setPrecioCompra(double precioCompra) {
         this.precioCompra = precioCompra;
+        calcularSubtotal();
     }
 
     public double getSubtotal() {
         return subtotal;
-    }
-
-    public void setSubtotal(double subtotal) {
-        this.subtotal = subtotal;
     }
 
     public Producto getProducto() {
@@ -76,5 +71,17 @@ public class DetalleCompra {
 
     public void setProducto(Producto producto) {
         this.producto = producto;
+    }
+
+    //metodo
+    public void calcularSubtotal() {
+        subtotal = cantidad * precioCompra;
+    }
+
+    @Override
+    public String toString() {
+        return producto != null
+                ? producto.getNombre()
+                : "Detalle Compra";
     }
 }

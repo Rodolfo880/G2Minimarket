@@ -48,4 +48,33 @@ public class ControladorInventario {
     public boolean existeProductoEnInventario(int idProducto) {
         return inventarioDAO.existeProductoEnInventario(idProducto);
     }
+    
+    //actualizar
+    public boolean actualizarStock(Inventario inventario, int nuevoStock) {
+        if (inventario == null) {
+            return false;
+        }
+
+        if (inventario.getProductos() == null || inventario.getProductos().isEmpty()) {
+            System.out.println("El inventario no tiene producto asociado.");
+            return false;
+        }
+
+        inventario.setStockActual(nuevoStock);
+        inventario.setFechaActualizacion(new java.util.Date());
+
+        if (nuevoStock == 0) {
+            inventario.setEstado("Sin stock");
+        } else if (nuevoStock <= inventario.getStockMinimo()) {
+            inventario.setEstado("Stock bajo");
+        } else {
+            inventario.setEstado("Normal");
+        }
+        int idProducto = inventario.getProductos().get(0).getIdProducto();  
+        return inventarioDAO.actualizar(inventario, idProducto);
+    }
+    
+    public Inventario buscarPorProducto(int idProducto) {
+        return inventarioDAO.buscarPorProducto(idProducto);
+    }
 }

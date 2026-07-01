@@ -14,6 +14,7 @@ public class DetalleVenta {
     private double precioUnitario;
     private double subtotal;
 
+    // Relación con Producto
     private Producto producto;
 
     public DetalleVenta() {
@@ -28,8 +29,9 @@ public class DetalleVenta {
         this.idDetalleVenta = idDetalleVenta;
         this.cantidad = cantidad;
         this.precioUnitario = precioUnitario;
-        this.subtotal = subtotal;
         this.producto = producto;
+
+        calcularSubtotal();
     }
 
     public int getIdDetalleVenta() {
@@ -46,6 +48,7 @@ public class DetalleVenta {
 
     public void setCantidad(int cantidad) {
         this.cantidad = cantidad;
+        calcularSubtotal();
     }
 
     public double getPrecioUnitario() {
@@ -54,15 +57,14 @@ public class DetalleVenta {
 
     public void setPrecioUnitario(double precioUnitario) {
         this.precioUnitario = precioUnitario;
+        calcularSubtotal();
     }
 
     public double getSubtotal() {
         return subtotal;
     }
 
-    public void setSubtotal(double subtotal) {
-        this.subtotal = subtotal;
-    }
+    // Ya no existe setSubtotal()
 
     public Producto getProducto() {
         return producto;
@@ -70,5 +72,17 @@ public class DetalleVenta {
 
     public void setProducto(Producto producto) {
         this.producto = producto;
+    }
+
+    //metodo    
+    public void calcularSubtotal() {
+        subtotal = cantidad * precioUnitario;
+    }
+
+    @Override
+    public String toString() {
+        return producto != null
+                ? producto.getNombre()
+                : "Detalle Venta";
     }
 }

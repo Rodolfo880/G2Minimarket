@@ -33,8 +33,16 @@ public class AsistenciaDAO {
 
             ps.setInt(1, idEmpleado);
             ps.setDate(2, new java.sql.Date(asistencia.getFecha().getTime()));
-            ps.setTime(3, Time.valueOf(asistencia.getHoraEntrada()));
-            ps.setTime(4, Time.valueOf(asistencia.getHoraSalida()));
+           if (asistencia.getHoraEntrada() == null || asistencia.getHoraEntrada().isBlank()) {
+                ps.setNull(3, Types.TIME);
+            } else {
+                ps.setTime(3, Time.valueOf(asistencia.getHoraEntrada()));
+            }
+            if (asistencia.getHoraSalida() == null || asistencia.getHoraSalida().isBlank()) {
+                ps.setNull(4, Types.TIME);
+            } else {
+                ps.setTime(4, Time.valueOf(asistencia.getHoraSalida()));
+            }
             ps.setString(5, asistencia.getEstado());
             ps.setString(6, asistencia.getObservacion());
 
@@ -70,8 +78,18 @@ public class AsistenciaDAO {
 
             ps.setInt(1, idEmpleado);
             ps.setDate(2, new java.sql.Date(asistencia.getFecha().getTime()));
-            ps.setTime(3, Time.valueOf(asistencia.getHoraEntrada()));
-            ps.setTime(4, Time.valueOf(asistencia.getHoraSalida()));
+            if (asistencia.getHoraEntrada() == null || asistencia.getHoraEntrada().isBlank()) {
+                ps.setNull(3, Types.TIME);
+            } else {
+                ps.setTime(3, Time.valueOf(asistencia.getHoraEntrada()));
+            }
+            
+            if (asistencia.getHoraSalida() == null || asistencia.getHoraSalida().isBlank()) {
+                ps.setNull(4, Types.TIME);
+            } else {
+                ps.setTime(4, Time.valueOf(asistencia.getHoraSalida()));
+            }
+            
             ps.setString(5, asistencia.getEstado());
             ps.setString(6, asistencia.getObservacion());
             ps.setInt(7, asistencia.getIdAsistencia());
@@ -149,8 +167,18 @@ public class AsistenciaDAO {
                 Asistencia asistencia = new Asistencia();
                 asistencia.setIdAsistencia(rs.getInt("idAsistencia"));
                 asistencia.setFecha(rs.getDate("fecha"));
-                asistencia.setHoraEntrada(rs.getTime("horaEntrada").toString());
-                asistencia.setHoraSalida(rs.getTime("horaSalida").toString());
+                if (rs.getTime("horaEntrada") != null) {
+                    asistencia.setHoraEntrada(rs.getTime("horaEntrada").toString());
+                } else {
+                    asistencia.setHoraEntrada("");
+                }
+                
+                if (rs.getTime("horaSalida") != null) {
+                    asistencia.setHoraSalida(rs.getTime("horaSalida").toString()); 
+                } else {
+                    asistencia.setHoraSalida("");
+                }
+                
                 asistencia.setEstado(rs.getString("estado"));
                 asistencia.setObservacion(rs.getString("observacion"));
                 asistencia.setEmpleado(empleado);
@@ -209,8 +237,18 @@ public class AsistenciaDAO {
                 Asistencia asistencia = new Asistencia();
                 asistencia.setIdAsistencia(rs.getInt("idAsistencia"));
                 asistencia.setFecha(rs.getDate("fecha"));
-                asistencia.setHoraEntrada(rs.getTime("horaEntrada").toString());
-                asistencia.setHoraSalida(rs.getTime("horaSalida").toString());
+                if (rs.getTime("horaEntrada") != null) {
+                    asistencia.setHoraEntrada(rs.getTime("horaEntrada").toString());
+                } else {
+                    asistencia.setHoraEntrada("");
+                }
+                
+                if (rs.getTime("horaSalida") != null) {
+                    asistencia.setHoraSalida(rs.getTime("horaSalida").toString());
+                } else {
+                    asistencia.setHoraSalida("");
+                }
+                
                 asistencia.setEstado(rs.getString("estado"));
                 asistencia.setObservacion(rs.getString("observacion"));
                 asistencia.setEmpleado(empleado);
@@ -237,9 +275,53 @@ public class AsistenciaDAO {
         ResultSet rs = ps.executeQuery();
 
         if (rs.next()) {
-            return rs.getInt("idEmpleado");
+            int idEmpleado = rs.getInt("idEmpleado");
+            rs.close();
+            ps.close();
+            return idEmpleado;
         }
 
+        rs.close();
+        ps.close();
+    
         throw new SQLException("No se encontró el empleado.");
+    }
+    
+    public boolean existeAsistenciaHoy(int idPersona, java.util.Date fecha) {
+
+        String sql = """
+            SELECT COUNT(*)
+            FROM Asistencia a
+            INNER JOIN Empleado e ON a.idEmpleado = e.idEmpleado
+            WHERE e.idPersona = ?
+            AND a.fecha = ?
+        """;
+
+        try {
+            Connection cn = ConexionBD.conectar();
+            PreparedStatement ps = cn.prepareStatement(sql);
+
+            ps.setInt(1, idPersona);
+            ps.setDate(2, new java.sql.Date(fecha.getTime()));
+    
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                boolean existe = rs.getInt(1) > 0;
+                rs.close();
+                ps.close();
+                ConexionBD.cerrar(cn);
+                return existe;
+            }
+
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+        } catch (SQLException e) {
+            System.out.println("Error verificar asistencia: " + e.getMessage());
+        }
+
+        return false;
     }
 }

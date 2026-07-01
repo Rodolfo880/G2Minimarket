@@ -24,7 +24,11 @@ import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
+import util.FormularioUtil;
+import util.Iconos;
+import util.Mensajes;
 
 /**
  *
@@ -59,7 +63,7 @@ public class FrmUsuario extends JInternalFrame{
     private void iniciarComponentes() {
 
         setTitle("Gestión de Usuarios");
-        setSize(1050, 650);
+        setSize(1200, 700);
         setClosable(true);
         setIconifiable(false);
         setMaximizable(false);
@@ -70,63 +74,86 @@ public class FrmUsuario extends JInternalFrame{
         panel.setBackground(Color.WHITE);
 
         lblTitulo = new JLabel("GESTIÓN DE USUARIOS");
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
-        lblTitulo.setBounds(310, 15, 300, 30);
+        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        lblTitulo.setHorizontalAlignment(SwingConstants.CENTER);
+        lblTitulo.setBounds(350, 20, 500, 35);
 
         lblIdUsuario = new JLabel("ID Usuario:");
-        lblIdUsuario.setBounds(40, 80, 120, 25);
+        lblIdUsuario.setBounds(120, 80, 120, 25);
         txtIdUsuario = new JTextField();
-        txtIdUsuario.setBounds(160, 80, 170, 25);
+        txtIdUsuario.setBounds(240, 80, 170, 25);
+        FormularioUtil.soloLectura(txtIdUsuario);
 
         lblEmpleado = new JLabel("Empleado:");
-        lblEmpleado.setBounds(380, 80, 120, 25);
+        lblEmpleado.setBounds(460, 80, 120, 25);
         cboEmpleado = new JComboBox<>();
-        cboEmpleado.addItem("Seleccione");
-        cboEmpleado.setBounds(500, 80, 260, 25);
+        cboEmpleado.setBounds(580, 80, 300, 25);
 
         lblUsuario = new JLabel("Usuario:");
-        lblUsuario.setBounds(40, 125, 120, 25);
+        lblUsuario.setBounds(120, 125, 120, 25);
         txtUsuario = new JTextField();
-        txtUsuario.setBounds(160, 125, 170, 25);
-
+        txtUsuario.setBounds(240, 125, 170, 25);
+        
         lblPassword = new JLabel("Contraseña:");
-        lblPassword.setBounds(380, 125, 120, 25);
+        lblPassword.setBounds(460, 125, 120, 25);
         txtPassword = new JPasswordField();
-        txtPassword.setBounds(500, 125, 170, 25);
+        txtPassword.setBounds(580, 125, 170, 25);
 
         lblRol = new JLabel("Rol:");
-        lblRol.setBounds(40, 170, 120, 25);
+        lblRol.setBounds(120, 170, 120, 25);
         cboRol = new JComboBox<>();
         cboRol.addItem("Administrador");
         cboRol.addItem("Cajero");
         cboRol.addItem("Almacenero");
-        cboRol.setBounds(160, 170, 170, 25);
+        cboRol.setBounds(240, 170, 170, 25);
 
         lblEstado = new JLabel("Estado:");
-        lblEstado.setBounds(380, 170, 120, 25);
+        lblEstado.setBounds(460, 170, 120, 25);
         cboEstado = new JComboBox<>();
         cboEstado.addItem("Activo");
         cboEstado.addItem("Inactivo");
-        cboEstado.setBounds(500, 170, 170, 25);
+        cboEstado.setBounds(580, 170, 170, 25);
 
+        // Botones centrados
         btnRegistrar = new JButton("Registrar");
-        btnRegistrar.setBounds(100, 230, 110, 30);
+        btnRegistrar.setBounds(180, 240, 120, 35);
 
         btnActualizar = new JButton("Actualizar");
-        btnActualizar.setBounds(220, 230, 110, 30);
+        btnActualizar.setBounds(320, 240, 120, 35);
 
         btnEliminar = new JButton("Eliminar");
-        btnEliminar.setBounds(340, 230, 110, 30);
+        btnEliminar.setBounds(460, 240, 120, 35);
 
         btnBuscar = new JButton("Buscar");
-        btnBuscar.setBounds(460, 230, 110, 30);
+        btnBuscar.setBounds(600, 240, 120, 35);
 
         btnListar = new JButton("Listar");
-        btnListar.setBounds(580, 230, 90, 30);
+        btnListar.setBounds(740, 240, 120, 35);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(680, 230, 100, 30);
+        btnLimpiar.setBounds(880, 240, 120, 35);
 
+        // Iconos
+        btnRegistrar.setIcon(Iconos.cargar("/imagenes/registrar.png", 20, 20));
+        btnActualizar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
+        btnEliminar.setIcon(Iconos.cargar("/imagenes/eliminar.png", 20, 20));
+        btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
+        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
+
+        // Estilo botones
+        FormularioUtil.configurarBoton(btnRegistrar);
+        FormularioUtil.configurarBoton(btnActualizar);
+        FormularioUtil.configurarBoton(btnEliminar);
+        FormularioUtil.configurarBoton(btnBuscar);
+        FormularioUtil.configurarBoton(btnListar);
+        FormularioUtil.configurarBoton(btnLimpiar);
+        
+        
+        JLabel lblListaUsuarios = new JLabel("LISTADO DE USUARIOS");
+        lblListaUsuarios.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblListaUsuarios.setBounds(120, 310, 250, 25);
+        panel.add(lblListaUsuarios);
         modeloTabla = new DefaultTableModel();
         modeloTabla.addColumn("ID Usuario");
         modeloTabla.addColumn("Empleado");
@@ -136,7 +163,8 @@ public class FrmUsuario extends JInternalFrame{
 
         tablaUsuario = new JTable(modeloTabla);
         scrollTabla = new JScrollPane(tablaUsuario);
-        scrollTabla.setBounds(40, 300, 800, 190);
+        scrollTabla.setBounds(120, 340, 950, 230);
+        FormularioUtil.configurarTabla(tablaUsuario);
 
         btnRegistrar.addActionListener(e -> registrar());
         btnActualizar.addActionListener(e -> actualizar());
@@ -207,6 +235,20 @@ public class FrmUsuario extends JInternalFrame{
         }
         Usuario usu = leerDatos();
 
+        if (controlador.existeUsuario(usu.getNombreUsuario())) {
+            Mensajes.advertencia(this,
+           "El nombre de usuario ya se encuentra registrado.");
+            txtUsuario.requestFocus();
+            return;
+        }
+
+        if (controlador.existeEmpleadoUsuario(usu.getEmpleado().getIdPersona())) {
+            Mensajes.advertencia(this,
+            "El empleado seleccionado ya tiene un usuario registrado.");
+            cboEmpleado.requestFocus();
+            return;
+        }
+        
         if (usu.getEmpleado() == null) {
             JOptionPane.showMessageDialog(this, "Seleccione un empleado");
             return;
@@ -232,17 +274,19 @@ public class FrmUsuario extends JInternalFrame{
     }
 
     private void actualizar() {
-        if (!validarCampos()) {
+        if (txtIdUsuario.getText().trim().isEmpty()) {
+            Mensajes.advertencia(this,
+            "Primero busque un usuario para actualizar.");
+            txtUsuario.requestFocus();
             return;
         }
-    
-        if (txtIdUsuario.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Busque primero un usuario");
+        
+        if (!validarCampos()) {
             return;
         }
 
         Usuario usu = leerDatos();
-            usu.setIdUsuario(Integer.parseInt(txtIdUsuario.getText().trim()));
+        usu.setIdUsuario(Integer.parseInt(txtIdUsuario.getText().trim()));
 
         if (controlador.actualizarUsuario(usu)) {
             JOptionPane.showMessageDialog(this, "Usuario actualizado correctamente");
@@ -254,21 +298,32 @@ public class FrmUsuario extends JInternalFrame{
     }
 
     private void eliminar() {
+
         if (txtIdUsuario.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Busque primero un usuario");
+            Mensajes.advertencia(this,
+                "Primero busque un usuario para eliminar.");
             return;
         }
 
-        int op = JOptionPane.showConfirmDialog(this, "¿Desea eliminar este usuario?");
+        if (!Mensajes.confirmar(this,
+            "¿Está seguro de eliminar este usuario?")) {
+            return;
+        }
 
-        if (op == JOptionPane.YES_OPTION) {
-            int id = Integer.parseInt(txtIdUsuario.getText().trim());
+        int id = Integer.parseInt(txtIdUsuario.getText().trim());
 
-            if (controlador.eliminarUsuario(id)) {
-                JOptionPane.showMessageDialog(this, "Usuario eliminado");
-                listar();
-                limpiar();
-            }
+        if (controlador.eliminarUsuario(id)) {
+
+            Mensajes.exito(this,
+                "Usuario eliminado correctamente.");
+
+            listar();
+            limpiar();
+
+        } else {
+
+            Mensajes.error(this,
+                "No se pudo eliminar el usuario.");
         }
     }
 
@@ -345,7 +400,10 @@ public class FrmUsuario extends JInternalFrame{
                 usu.getEmpleado().getNombre() + " " + usu.getEmpleado().getApPaterno()
                 );
             }
-
+            txtUsuario.setEditable(false);
+            cboEmpleado.setEnabled(false);
+            btnRegistrar.setEnabled(false);
+            btnActualizar.setEnabled(true);
         } else {
             JOptionPane.showMessageDialog(this, "Usuario no encontrado");
         }
@@ -379,5 +437,10 @@ public class FrmUsuario extends JInternalFrame{
         cboRol.setSelectedIndex(0);
         cboEstado.setSelectedIndex(0);
         txtUsuario.requestFocus();
+        txtUsuario.setEditable(true);
+        cboEmpleado.setEnabled(true);
+
+        btnRegistrar.setEnabled(true);
+        btnActualizar.setEnabled(true);
     }
 }
