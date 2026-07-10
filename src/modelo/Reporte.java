@@ -114,4 +114,23 @@ public class Reporte {
     public void setVentas(ArrayList<Venta> ventas) {
         this.ventas = ventas;
     }
+    
+    public double calcularTotalVentas() {
+        total = 0;
+
+        for (Venta venta : ventas) {
+            total += venta.getTotal();
+        }
+
+        return total;
+    }
+
+    public int cantidadVentas() {
+        return ventas != null ? ventas.size() : 0;
+    }
+
+    @Override
+    public String toString() {
+        return tipoReporte + " - " + descripcion;
+    }
 }

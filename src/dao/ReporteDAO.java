@@ -15,276 +15,152 @@ import java.util.List;
  * @author USUARIO
  */
 public class ReporteDAO {
-    public boolean registrar(Reporte reporte) {
 
-        String sqlReporte = """
-            INSERT INTO Reporte
-            (idEmpleado, idInventario, fechaInicio, fechaFin, tipoReporte, descripcion, total)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """;
-
-        String sqlReporteVenta = """
-            INSERT INTO ReporteVenta
-            (idReporte, idVenta)
-            VALUES (?, ?)
-        """;
-
-        Connection cn = null;
-
-        try {
-            cn = ConexionBD.conectar();
-            cn.setAutoCommit(false);
-
-            int idEmpleado = obtenerIdEmpleado(cn, reporte.getEmpleado().getIdPersona());
-
-            PreparedStatement psReporte = cn.prepareStatement(
-                    sqlReporte,
-                    Statement.RETURN_GENERATED_KEYS
-            );
-
-            psReporte.setInt(1, idEmpleado);
-
-            if (reporte.getInventario() != null) {
-                psReporte.setInt(2, reporte.getInventario().getIdInventario());
-            } else {
-                psReporte.setNull(2, Types.INTEGER);
-            }
-
-            psReporte.setDate(3, new java.sql.Date(reporte.getFechaInicio().getTime()));
-            psReporte.setDate(4, new java.sql.Date(reporte.getFechaFin().getTime()));
-            psReporte.setString(5, reporte.getTipoReporte());
-            psReporte.setString(6, reporte.getDescripcion());
-            psReporte.setDouble(7, reporte.getTotal());
-
-            psReporte.executeUpdate();
-
-            ResultSet rs = psReporte.getGeneratedKeys();
-
-            int idReporte = 0;
-
-            if (rs.next()) {
-                idReporte = rs.getInt(1);
-            }
-
-            PreparedStatement psReporteVenta = cn.prepareStatement(sqlReporteVenta);
-
-            for (Venta venta : reporte.getVentas()) {
-                psReporteVenta.setInt(1, idReporte);
-                psReporteVenta.setInt(2, venta.getIdVenta());
-                psReporteVenta.executeUpdate();
-            }
-
-            cn.commit();
-            return true;
-
-        } catch (SQLException e) {
-
-            try {
-                if (cn != null) {
-                    cn.rollback();
-                }
-            } catch (SQLException ex) {
-                System.out.println("Error rollback reporte: " + ex.getMessage());
-            }
-
-            System.out.println("Error registrar reporte: " + e.getMessage());
-            return false;
-
-        } finally {
-            ConexionBD.cerrar(cn);
-        }
-    }
-
-    public boolean actualizar(Reporte reporte) {
-
-        String sql = """
-            UPDATE Reporte SET
-                idEmpleado = ?,
-                idInventario = ?,
-                fechaInicio = ?,
-                fechaFin = ?,
-                tipoReporte = ?,
-                descripcion = ?,
-                total = ?
-            WHERE idReporte = ?
-        """;
-
-        Connection cn = null;
-
-        try {
-            cn = ConexionBD.conectar();
-
-            int idEmpleado = obtenerIdEmpleado(cn, reporte.getEmpleado().getIdPersona());
-
-            PreparedStatement ps = cn.prepareStatement(sql);
-
-            ps.setInt(1, idEmpleado);
-
-            if (reporte.getInventario() != null) {
-                ps.setInt(2, reporte.getInventario().getIdInventario());
-            } else {
-                ps.setNull(2, Types.INTEGER);
-            }
-
-            ps.setDate(3, new java.sql.Date(reporte.getFechaInicio().getTime()));
-            ps.setDate(4, new java.sql.Date(reporte.getFechaFin().getTime()));
-            ps.setString(5, reporte.getTipoReporte());
-            ps.setString(6, reporte.getDescripcion());
-            ps.setDouble(7, reporte.getTotal());
-            ps.setInt(8, reporte.getIdReporte());
-
-            ps.executeUpdate();
-
-            ConexionBD.cerrar(cn);
-            return true;
-
-        } catch (SQLException e) {
-            System.out.println("Error actualizar reporte: " + e.getMessage());
-            return false;
-        }
-    }
-
-    public boolean eliminar(int idReporte) {
-
-        String sqlReporteVenta = "DELETE FROM ReporteVenta WHERE idReporte = ?";
-        String sqlReporte = "DELETE FROM Reporte WHERE idReporte = ?";
-
-        Connection cn = null;
-
-        try {
-            cn = ConexionBD.conectar();
-            cn.setAutoCommit(false);
-
-            PreparedStatement psReporteVenta = cn.prepareStatement(sqlReporteVenta);
-            psReporteVenta.setInt(1, idReporte);
-            psReporteVenta.executeUpdate();
-
-            PreparedStatement psReporte = cn.prepareStatement(sqlReporte);
-            psReporte.setInt(1, idReporte);
-            psReporte.executeUpdate();
-
-            cn.commit();
-            return true;
-
-        } catch (SQLException e) {
-
-            try {
-                if (cn != null) {
-                    cn.rollback();
-                }
-            } catch (SQLException ex) {
-                System.out.println("Error rollback eliminar reporte: " + ex.getMessage());
-            }
-
-            System.out.println("Error eliminar reporte: " + e.getMessage());
-            return false;
-
-        } finally {
-            ConexionBD.cerrar(cn);
-        }
-    }
-
-    public Reporte buscarPorId(int idReporte) {
+    public List<Venta> reporteVentas(Date fechaInicio, Date fechaFin) {
+        List<Venta> lista = new ArrayList<>();
 
         String sql = """
             SELECT
-                r.idReporte,
-                r.fechaInicio,
-                r.fechaFin,
-                r.tipoReporte,
-                r.descripcion,
-                r.total,
-
-                p.idPersona,
-                p.nombre,
-                p.apPaterno,
-                p.apMaterno,
-                e.codigoEmpleado,
-
-                i.idInventario,
-                i.estado AS estadoInventario
-            FROM Reporte r
-            INNER JOIN Empleado e ON r.idEmpleado = e.idEmpleado
-            INNER JOIN Persona p ON e.idPersona = p.idPersona
-            LEFT JOIN Inventario i ON r.idInventario = i.idInventario
-            WHERE r.idReporte = ?
+                v.idVenta,
+                v.fecha,
+                v.hora,
+                v.subtotal,
+                v.igv,
+                v.total,
+                pc.nombre AS nombreCliente,
+                pc.apPaterno AS apPaternoCliente,
+                pe.nombre AS nombreEmpleado,
+                pe.apPaterno AS apPaternoEmpleado
+            FROM Venta v
+            INNER JOIN Cliente c ON v.idCliente = c.idCliente
+            INNER JOIN Persona pc ON c.idPersona = pc.idPersona
+            INNER JOIN Empleado e ON v.idEmpleado = e.idEmpleado
+            INNER JOIN Persona pe ON e.idPersona = pe.idPersona
+            WHERE v.fecha BETWEEN ? AND ?
+            ORDER BY v.fecha DESC
         """;
 
         try {
             Connection cn = ConexionBD.conectar();
             PreparedStatement ps = cn.prepareStatement(sql);
 
-            ps.setInt(1, idReporte);
+            ps.setDate(1, fechaInicio);
+            ps.setDate(2, fechaFin);
 
             ResultSet rs = ps.executeQuery();
 
-            if (rs.next()) {
+            while (rs.next()) {
+                Cliente cliente = new Cliente();
+                cliente.setNombre(rs.getString("nombreCliente"));
+                cliente.setApPaterno(rs.getString("apPaternoCliente"));
 
                 Empleado empleado = new Empleado();
-                empleado.setIdPersona(rs.getInt("idPersona"));
-                empleado.setNombre(rs.getString("nombre"));
-                empleado.setApPaterno(rs.getString("apPaterno"));
-                empleado.setApMaterno(rs.getString("apMaterno"));
-                empleado.setCodigoEmpleado(rs.getString("codigoEmpleado"));
+                empleado.setNombre(rs.getString("nombreEmpleado"));
+                empleado.setApPaterno(rs.getString("apPaternoEmpleado"));
 
-                Inventario inventario = null;
+                Venta venta = new Venta();
+                venta.setIdVenta(rs.getInt("idVenta"));
+                venta.setFecha(rs.getDate("fecha"));
 
-                int idInventario = rs.getInt("idInventario");
-                if (!rs.wasNull()) {
-                    inventario = new Inventario();
-                    inventario.setIdInventario(idInventario);
-                    inventario.setEstado(rs.getString("estadoInventario"));
-                }
+                Time hora = rs.getTime("hora");
+                venta.setHora(hora != null ? hora.toString() : "");
 
-                Reporte reporte = new Reporte();
-                reporte.setIdReporte(rs.getInt("idReporte"));
-                reporte.setFechaInicio(rs.getDate("fechaInicio"));
-                reporte.setFechaFin(rs.getDate("fechaFin"));
-                reporte.setTipoReporte(rs.getString("tipoReporte"));
-                reporte.setDescripcion(rs.getString("descripcion"));
-                reporte.setTotal(rs.getDouble("total"));
-                reporte.setEmpleado(empleado);
-                reporte.setInventario(inventario);
+                venta.setSubtotal(rs.getDouble("subtotal"));
+                venta.setIgv(rs.getDouble("igv"));
+                venta.setTotal(rs.getDouble("total"));
+                venta.setCliente(cliente);
+                venta.setEmpleado(empleado);
 
-                ConexionBD.cerrar(cn);
-                return reporte;
+                lista.add(venta);
             }
 
+            rs.close();
+            ps.close();
             ConexionBD.cerrar(cn);
 
         } catch (SQLException e) {
-            System.out.println("Error buscar reporte: " + e.getMessage());
+            System.out.println("Error reporte ventas: " + e.getMessage());
         }
 
-        return null;
+        return lista;
     }
 
-    public List<Reporte> listar() {
-
-        List<Reporte> lista = new ArrayList<>();
+    public List<Compra> reporteCompras(Date fechaInicio, Date fechaFin) {
+        List<Compra> lista = new ArrayList<>();
 
         String sql = """
             SELECT
-                r.idReporte,
-                r.fechaInicio,
-                r.fechaFin,
-                r.tipoReporte,
-                r.descripcion,
-                r.total,
+                c.idCompra,
+                c.fecha,
+                c.total,
+                pr.razonSocial,
+                pe.nombre AS nombreEmpleado,
+                pe.apPaterno AS apPaternoEmpleado
+            FROM Compra c
+            INNER JOIN Proveedor pr ON c.idProveedor = pr.idProveedor
+            INNER JOIN Empleado e ON c.idEmpleado = e.idEmpleado
+            INNER JOIN Persona pe ON e.idPersona = pe.idPersona
+            WHERE c.fecha BETWEEN ? AND ?
+            ORDER BY c.fecha DESC
+        """;
 
-                p.idPersona,
+        try {
+            Connection cn = ConexionBD.conectar();
+            PreparedStatement ps = cn.prepareStatement(sql);
+
+            ps.setDate(1, fechaInicio);
+            ps.setDate(2, fechaFin);
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                Proveedor proveedor = new Proveedor();
+                proveedor.setRazonSocial(rs.getString("razonSocial"));
+
+                Empleado empleado = new Empleado();
+                empleado.setNombre(rs.getString("nombreEmpleado"));
+                empleado.setApPaterno(rs.getString("apPaternoEmpleado"));
+
+                Compra compra = new Compra();
+                compra.setIdCompra(rs.getInt("idCompra"));
+                compra.setFecha(rs.getDate("fecha"));
+                compra.setTotal(rs.getDouble("total"));
+                compra.setProveedor(proveedor);
+                compra.setEmpleado(empleado);
+
+                lista.add(compra);
+            }
+
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+        } catch (SQLException e) {
+            System.out.println("Error reporte compras: " + e.getMessage());
+        }
+
+        return lista;
+    }
+
+    public List<Producto> reporteInventario() {
+        List<Producto> lista = new ArrayList<>();
+
+        String sql = """
+            SELECT
+                p.idProducto,
+                p.codigo,
                 p.nombre,
-                p.apPaterno,
-                p.apMaterno,
-                e.codigoEmpleado,
-
-                i.idInventario,
-                i.estado AS estadoInventario
-            FROM Reporte r
-            INNER JOIN Empleado e ON r.idEmpleado = e.idEmpleado
-            INNER JOIN Persona p ON e.idPersona = p.idPersona
-            LEFT JOIN Inventario i ON r.idInventario = i.idInventario
-            ORDER BY r.idReporte DESC
+                p.marca,
+                p.precioCompra,
+                p.precioVenta,
+                p.stock,
+                p.stockMinimo,
+                p.estado,
+                c.idCategoria,
+                c.nombre AS nombreCategoria
+            FROM Producto p
+            INNER JOIN Categoria c ON p.idCategoria = c.idCategoria
+            ORDER BY p.stock ASC
         """;
 
         try {
@@ -293,54 +169,148 @@ public class ReporteDAO {
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
+                Categoria categoria = new Categoria();
+                categoria.setIdCategoria(rs.getInt("idCategoria"));
+                categoria.setNombre(rs.getString("nombreCategoria"));
 
-                Empleado empleado = new Empleado();
-                empleado.setIdPersona(rs.getInt("idPersona"));
-                empleado.setNombre(rs.getString("nombre"));
-                empleado.setApPaterno(rs.getString("apPaterno"));
-                empleado.setApMaterno(rs.getString("apMaterno"));
-                empleado.setCodigoEmpleado(rs.getString("codigoEmpleado"));
+                Producto producto = new Producto();
+                producto.setIdProducto(rs.getInt("idProducto"));
+                producto.setCodigo(rs.getString("codigo"));
+                producto.setNombre(rs.getString("nombre"));
+                producto.setMarca(rs.getString("marca"));
+                producto.setPrecioCompra(rs.getDouble("precioCompra"));
+                producto.setPrecioVenta(rs.getDouble("precioVenta"));
+                producto.setStock(rs.getInt("stock"));
+                producto.setStockMinimo(rs.getInt("stockMinimo"));
+                producto.setEstado(rs.getBoolean("estado"));
+                producto.setCategoria(categoria);
 
-                Inventario inventario = null;
-
-                int idInventario = rs.getInt("idInventario");
-                if (!rs.wasNull()) {
-                    inventario = new Inventario();
-                    inventario.setIdInventario(idInventario);
-                    inventario.setEstado(rs.getString("estadoInventario"));
-                }
-
-                Reporte reporte = new Reporte();
-                reporte.setIdReporte(rs.getInt("idReporte"));
-                reporte.setFechaInicio(rs.getDate("fechaInicio"));
-                reporte.setFechaFin(rs.getDate("fechaFin"));
-                reporte.setTipoReporte(rs.getString("tipoReporte"));
-                reporte.setDescripcion(rs.getString("descripcion"));
-                reporte.setTotal(rs.getDouble("total"));
-                reporte.setEmpleado(empleado);
-                reporte.setInventario(inventario);
-
-                lista.add(reporte);
+                lista.add(producto);
             }
+
+            rs.close();
+            ps.close();
             ConexionBD.cerrar(cn);
+
         } catch (SQLException e) {
-            System.out.println("Error listar reportes: " + e.getMessage());
+            System.out.println("Error reporte inventario: " + e.getMessage());
         }
 
         return lista;
     }
 
-    private int obtenerIdEmpleado(Connection cn, int idPersona) throws SQLException {
+    public double totalVentas(Date fechaInicio, Date fechaFin) {
+        String sql = """
+            SELECT IFNULL(SUM(total), 0)
+            FROM Venta
+            WHERE fecha BETWEEN ? AND ?
+        """;
 
-        String sql = "SELECT idEmpleado FROM Empleado WHERE idPersona = ?";
-        PreparedStatement ps = cn.prepareStatement(sql);
-        ps.setInt(1, idPersona);
+        try {
+            Connection cn = ConexionBD.conectar();
+            PreparedStatement ps = cn.prepareStatement(sql);
 
-        ResultSet rs = ps.executeQuery();
+            ps.setDate(1, fechaInicio);
+            ps.setDate(2, fechaFin);
 
-        if (rs.next()) {
-            return rs.getInt("idEmpleado");
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                double total = rs.getDouble(1);
+
+                rs.close();
+                ps.close();
+                ConexionBD.cerrar(cn);
+
+                return total;
+            }
+
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+        } catch (SQLException e) {
+            System.out.println("Error total ventas: " + e.getMessage());
         }
-        throw new SQLException("No se encontró el empleado.");
+
+        return 0;
+    }
+
+    public double totalCompras(Date fechaInicio, Date fechaFin) {
+        String sql = """
+            SELECT IFNULL(SUM(total), 0)
+            FROM Compra
+            WHERE fecha BETWEEN ? AND ?
+        """;
+
+        try {
+            Connection cn = ConexionBD.conectar();
+            PreparedStatement ps = cn.prepareStatement(sql);
+
+            ps.setDate(1, fechaInicio);
+            ps.setDate(2, fechaFin);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                double total = rs.getDouble(1);
+
+                rs.close();
+                ps.close();
+                ConexionBD.cerrar(cn);
+
+                return total;
+            }
+
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+        } catch (SQLException e) {
+            System.out.println("Error total compras: " + e.getMessage());
+        }
+
+        return 0;
+    }
+
+    public double gananciaVentas(Date fechaInicio, Date fechaFin) {
+        String sql = """
+            SELECT IFNULL(SUM(
+                (dv.precioUnitario - p.precioCompra) * dv.cantidad
+            ), 0) AS ganancia
+            FROM DetalleVenta dv
+            INNER JOIN Producto p ON dv.idProducto = p.idProducto
+            INNER JOIN Venta v ON dv.idVenta = v.idVenta
+            WHERE v.fecha BETWEEN ? AND ?
+        """;
+
+        try {
+            Connection cn = ConexionBD.conectar();
+            PreparedStatement ps = cn.prepareStatement(sql);
+
+            ps.setDate(1, fechaInicio);
+            ps.setDate(2, fechaFin);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                double ganancia = rs.getDouble("ganancia");
+
+                rs.close();
+                ps.close();
+                ConexionBD.cerrar(cn);
+
+                return ganancia;
+            }
+
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+        } catch (SQLException e) {
+            System.out.println("Error calcular ganancia: " + e.getMessage());
+        }
+
+        return 0;
     }
 }

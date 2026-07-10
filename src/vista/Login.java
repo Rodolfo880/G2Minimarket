@@ -17,6 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
+import util.Mensajes;
 
 /**
  *
@@ -167,13 +168,13 @@ public class Login extends JFrame {
         String password = String.valueOf(txtPassword.getPassword()).trim();
 
         if (usuario.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese el usuario");
+            Mensajes.advertencia(this, "Ingrese el usuario");
             txtUsuario.requestFocus();
             return;
         }
 
         if (password.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese la contraseña");
+            Mensajes.advertencia(this, "Ingrese la contraseña");
             txtPassword.requestFocus();
             return;
         }
@@ -182,7 +183,7 @@ public class Login extends JFrame {
 
         if (controlador.validarLogin(usuario, password)) {
 
-            JOptionPane.showMessageDialog(this, "Bienvenido al sistema");
+            Mensajes.exito(this, "Bienvenido al sistema");
 
             Principal principal = new Principal();
             principal.setVisible(true);
@@ -190,7 +191,7 @@ public class Login extends JFrame {
             dispose();
 
         } else {
-            JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos");
+            Mensajes.error(this, "Usuario o contraseña incorrectos");
             txtPassword.setText("");
             txtPassword.requestFocus();
         }

@@ -91,7 +91,18 @@ public class ControladorUsuario {
         if (idPersona <= 0) {
             return false;
         }
-
         return usuarioDAO.existeEmpleadoUsuario(idPersona);
+    }
+    
+    public boolean activarUsuario(int idUsuario){
+        return usuarioDAO.activar(idUsuario);
+    }
+
+    public List<Usuario> listarUsuariosActivos(){
+        return usuarioDAO.listarActivos();
+    }
+
+    public List<Usuario> listarTodosLosUsuarios(){
+        return usuarioDAO.listar();
     }
 }

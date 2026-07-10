@@ -4,65 +4,52 @@
  */
 package vista;
 
-import util.Validaciones;
-
 import controlador.ControladorReporte;
-import controlador.ControladorEmpleado;
-import controlador.ControladorInventario;
-import modelo.Reporte;
-import modelo.Empleado;
-import modelo.Inventario;
-import java.util.List;
-
 import java.awt.Color;
 import java.awt.Font;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JInternalFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
+import java.sql.Date;
+import java.text.SimpleDateFormat;
+import java.util.List;
+import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import modelo.Compra;
+import modelo.Producto;
+import modelo.Venta;
+import util.FormularioUtil;
+import util.Mensajes;
+import util.Validaciones;
 
 /**
  *
  * @author UCF20429
  */
-public class FrmReporte extends JInternalFrame{
+public class FrmReporte extends JInternalFrame {
+
     private ControladorReporte controlador = new ControladorReporte();
-    private ControladorEmpleado controladorEmpleado = new ControladorEmpleado();
-    private ControladorInventario controladorInventario = new ControladorInventario();
-    
-    private List<Empleado> listaEmpleados;
-    private List<Inventario> listaInventario;
 
-    private JLabel lblTitulo, lblIdReporte, lblEmpleado, lblTipoReporte;
-    private JLabel lblFechaInicio, lblFechaFin, lblTotalVentas, lblTotalProductos;
+    private JLabel lblTitulo, lblTipoReporte, lblFechaInicio, lblFechaFin;
+    private JLabel lblTotal, lblCantidad, lblTabla ,lblGanancia;
 
-    private JTextField txtIdReporte, txtFechaInicio, txtFechaFin;
-    private JTextField txtTotalVentas, txtTotalProductos;
+    private JTextField txtFechaInicio, txtFechaFin, txtTotal, txtCantidad, txtGanancia;
+    private JComboBox<String> cboTipoReporte;
 
-    private JComboBox<String> cboEmpleado, cboTipoReporte;
-
-    private JButton btnGenerar, btnBuscar, btnListar, btnLimpiar, btnExportar;
+    private JButton btnGenerar, btnExportar, btnLimpiar;
 
     private JTable tablaReporte;
     private DefaultTableModel modeloTabla;
     private JScrollPane scrollTabla;
 
+    private SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+
     public FrmReporte() {
         iniciarComponentes();
-        cargarEmpleados();
-        listar();
+        actualizarFormulario();
     }
 
     private void iniciarComponentes() {
 
         setTitle("Gestión de Reportes");
-        setSize(1050, 650);
+        setSize(1200, 700);
         setClosable(true);
         setIconifiable(false);
         setMaximizable(false);
@@ -73,301 +60,342 @@ public class FrmReporte extends JInternalFrame{
         panel.setBackground(Color.WHITE);
 
         lblTitulo = new JLabel("GESTIÓN DE REPORTES");
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
-        lblTitulo.setBounds(360, 15, 320, 30);
-
-        lblIdReporte = new JLabel("ID Reporte:");
-        lblIdReporte.setBounds(40, 80, 130, 25);
-        txtIdReporte = new JTextField();
-        txtIdReporte.setBounds(170, 80, 170, 25);
-
-        lblEmpleado = new JLabel("Empleado:");
-        lblEmpleado.setBounds(380, 80, 120, 25);
-        cboEmpleado = new JComboBox<>();
-        cboEmpleado.addItem("Seleccione");
-        cboEmpleado.setBounds(500, 80, 250, 25);
+        lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        lblTitulo.setHorizontalAlignment(SwingConstants.CENTER);
+        lblTitulo.setBounds(350, 20, 500, 35);
 
         lblTipoReporte = new JLabel("Tipo Reporte:");
-        lblTipoReporte.setBounds(40, 125, 130, 25);
+        lblTipoReporte.setBounds(120, 90, 120, 25);
+
         cboTipoReporte = new JComboBox<>();
         cboTipoReporte.addItem("Seleccione");
         cboTipoReporte.addItem("Ventas");
-        cboTipoReporte.addItem("Inventario");
         cboTipoReporte.addItem("Compras");
-        cboTipoReporte.addItem("Productos más vendidos");
-        cboTipoReporte.setBounds(170, 125, 220, 25);
+        cboTipoReporte.addItem("Inventario");
+        cboTipoReporte.setBounds(240, 90, 200, 25);
 
         lblFechaInicio = new JLabel("Fecha Inicio:");
-        lblFechaInicio.setBounds(420, 125, 120, 25);
+        lblFechaInicio.setBounds(480, 90, 120, 25);
         txtFechaInicio = new JTextField();
-        txtFechaInicio.setBounds(540, 125, 170, 25);
+        txtFechaInicio.setBounds(600, 90, 170, 25);
         txtFechaInicio.setToolTipText("Formato: dd/MM/yyyy");
 
         lblFechaFin = new JLabel("Fecha Fin:");
-        lblFechaFin.setBounds(40, 170, 130, 25);
+        lblFechaFin.setBounds(800, 90, 100, 25);
         txtFechaFin = new JTextField();
-        txtFechaFin.setBounds(170, 170, 170, 25);
+        txtFechaFin.setBounds(900, 90, 170, 25);
         txtFechaFin.setToolTipText("Formato: dd/MM/yyyy");
-
-        lblTotalVentas = new JLabel("Total Ventas:");
-        lblTotalVentas.setBounds(380, 170, 120, 25);
-        txtTotalVentas = new JTextField();
-        txtTotalVentas.setBounds(500, 170, 170, 25);
-        txtTotalVentas.setEditable(false);
-
-        lblTotalProductos = new JLabel("Total Productos:");
-        lblTotalProductos.setBounds(700, 170, 130, 25);
-        txtTotalProductos = new JTextField();
-        txtTotalProductos.setBounds(830, 170, 120, 25);
-        txtTotalProductos.setEditable(false);
+        
+        lblGanancia = new JLabel("Ganancia:");
+        lblGanancia.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        lblGanancia.setBounds(280, 210, 80, 25);
+        txtGanancia = new JTextField();
+        txtGanancia.setBounds(360, 210, 120, 25);
+        FormularioUtil.soloLectura(txtGanancia);
 
         btnGenerar = new JButton("Generar");
-        btnGenerar.setBounds(120, 230, 110, 30);
+        btnGenerar.setBounds(360, 150, 120, 32);
 
-        btnBuscar = new JButton("Buscar");
-        btnBuscar.setBounds(240, 230, 110, 30);
-
-        btnListar = new JButton("Listar");
-        btnListar.setBounds(360, 230, 90, 30);
-
-        btnExportar = new JButton("Exportar");
-        btnExportar.setBounds(460, 230, 110, 30);
+        btnExportar = new JButton("Exportar PDF");
+        btnExportar.setBounds(500, 150, 140, 32);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(580, 230, 100, 30);
+        btnLimpiar.setBounds(660, 150, 120, 32);
+
+        FormularioUtil.configurarBoton(btnGenerar);
+        FormularioUtil.configurarBoton(btnExportar);
+        FormularioUtil.configurarBoton(btnLimpiar);
+
+        lblTabla = new JLabel("RESULTADO DEL REPORTE");
+        lblTabla.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblTabla.setBounds(120, 245, 250, 25);
 
         modeloTabla = new DefaultTableModel();
-        modeloTabla.addColumn("ID Reporte");
-        modeloTabla.addColumn("Empleado");
-        modeloTabla.addColumn("Tipo Reporte");
-        modeloTabla.addColumn("Fecha Inicio");
-        modeloTabla.addColumn("Fecha Fin");
-        modeloTabla.addColumn("Descripción");
-        modeloTabla.addColumn("Total");
-
         tablaReporte = new JTable(modeloTabla);
+        FormularioUtil.configurarTabla(tablaReporte);
+
         scrollTabla = new JScrollPane(tablaReporte);
-        scrollTabla.setBounds(40, 300, 900, 220);
+        scrollTabla.setBounds(120, 275, 950, 320);
+
+        lblTotal = new JLabel("Total:");
+        lblTotal.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        lblTotal.setBounds(520, 210, 50, 25);
+        txtTotal = new JTextField();
+        txtTotal.setBounds(570, 210, 120, 25);
+        FormularioUtil.soloLectura(txtTotal);
+
+        lblCantidad = new JLabel("Registros:");
+        lblCantidad.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        lblCantidad.setBounds(730, 210, 80, 25);
+        txtCantidad = new JTextField();
+        txtCantidad.setBounds(810, 210, 80, 25);
+        FormularioUtil.soloLectura(txtCantidad);
 
         btnGenerar.addActionListener(e -> generar());
-        btnBuscar.addActionListener(e -> buscar());
-        btnListar.addActionListener(e -> listar());
         btnExportar.addActionListener(e -> exportar());
         btnLimpiar.addActionListener(e -> limpiar());
+        cboTipoReporte.addActionListener(e -> actualizarFormulario());
 
         panel.add(lblTitulo);
-        panel.add(lblIdReporte);
-        panel.add(txtIdReporte);
-        panel.add(lblEmpleado);
-        panel.add(cboEmpleado);
         panel.add(lblTipoReporte);
         panel.add(cboTipoReporte);
         panel.add(lblFechaInicio);
         panel.add(txtFechaInicio);
         panel.add(lblFechaFin);
         panel.add(txtFechaFin);
-        panel.add(lblTotalVentas);
-        panel.add(txtTotalVentas);
-        panel.add(lblTotalProductos);
-        panel.add(txtTotalProductos);
 
         panel.add(btnGenerar);
-        panel.add(btnBuscar);
-        panel.add(btnListar);
         panel.add(btnExportar);
         panel.add(btnLimpiar);
 
+        panel.add(lblTabla);
         panel.add(scrollTabla);
+        
+        panel.add(lblGanancia);
+        panel.add(txtGanancia);
+
+        panel.add(lblTotal);
+        panel.add(txtTotal);
+        panel.add(lblCantidad);
+        panel.add(txtCantidad);
 
         add(panel);
     }
 
-
-    //Metodos
-    private void cargarEmpleados() {
-        cboEmpleado.removeAllItems();
-        listaEmpleados = controladorEmpleado.listarEmpleados();
-
-        for (Empleado emp : listaEmpleados) {
-            cboEmpleado.addItem(emp.getNombre() + " " + emp.getApPaterno());
-        }
-    }
-
-    private Empleado obtenerEmpleadoSeleccionado() {
-        int i = cboEmpleado.getSelectedIndex();
-
-        if (i >= 0 && listaEmpleados != null && i < listaEmpleados.size()) {
-            return listaEmpleados.get(i);
-        }
-        return null;
-    }
-
-    private Reporte leerDatos() throws Exception {
-        Reporte reporte = new Reporte();
-
-        reporte.setEmpleado(obtenerEmpleadoSeleccionado());
-        reporte.setFechaInicio(new java.text.SimpleDateFormat("dd/MM/yyyy").parse(txtFechaInicio.getText().trim()));
-        reporte.setFechaFin(new java.text.SimpleDateFormat("dd/MM/yyyy").parse(txtFechaFin.getText().trim()));
-        reporte.setTipoReporte(cboTipoReporte.getSelectedItem().toString());
-        reporte.setDescripcion("Reporte generado desde el sistema");
-
-        double total = 0;
-
-        if (!txtTotalVentas.getText().trim().isEmpty()) {
-            total = Double.parseDouble(txtTotalVentas.getText().trim());
-        }
-
-        reporte.setTotal(total);
-        reporte.setInventario(null);
-        return reporte;
-    }
-
     private void generar() {
-        try {
-            if (!validarCampos()) {
-                return;
-            }
-        
-            Reporte reporte = leerDatos();
 
-            if (reporte.getEmpleado() == null) {
-                JOptionPane.showMessageDialog(this, "Seleccione un empleado");
-                return;
-            }
+        if (!validarCampos()) {
+            return;
+        }
 
-            if (cboTipoReporte.getSelectedIndex() == 0) {
-                JOptionPane.showMessageDialog(this, "Seleccione el tipo de reporte");
-                return;
-            }
+        String tipo = cboTipoReporte.getSelectedItem().toString();
 
-            if (controlador.registrarReporte(reporte)) {
-                JOptionPane.showMessageDialog(this, "Reporte generado correctamente");
-                listar();
-                limpiar();
-            } else {
-                JOptionPane.showMessageDialog(this, "No se pudo generar el reporte");
-            }
+        switch (tipo) {
+            case "Ventas":
+                generarReporteVentas();
+                break;
 
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Revise las fechas. Formato: dd/MM/yyyy");
+            case "Compras":
+                generarReporteCompras();
+                break;
+
+            case "Inventario":
+                generarReporteInventario();
+                break;
+
+            default:
+                Mensajes.advertencia(this, "Seleccione un tipo de reporte.");
         }
     }
 
-    private void buscar() {
+    private Date obtenerFechaSQL(String texto) throws Exception {
+        java.util.Date fechaUtil = formato.parse(texto);
+        return new Date(fechaUtil.getTime());
+    }
+
+    private void generarReporteVentas() {
         try {
-            int id = Integer.parseInt(txtIdReporte.getText().trim());
+            Date inicio = obtenerFechaSQL(txtFechaInicio.getText().trim());
+            Date fin = obtenerFechaSQL(txtFechaFin.getText().trim());
 
-            Reporte reporte = controlador.buscarReporte(id);
-    
-            if (reporte != null) {
-                txtFechaInicio.setText(new java.text.SimpleDateFormat("dd/MM/yyyy").format(reporte.getFechaInicio()));
-                txtFechaFin.setText(new java.text.SimpleDateFormat("dd/MM/yyyy").format(reporte.getFechaFin()));
-                cboTipoReporte.setSelectedItem(reporte.getTipoReporte());
-                txtTotalVentas.setText(String.valueOf(reporte.getTotal()));
+            List<Venta> lista = controlador.reporteVentas(inicio, fin);
 
-                if (reporte.getEmpleado() != null) {
-                    cboEmpleado.setSelectedItem(
-                    reporte.getEmpleado().getNombre() + " " + reporte.getEmpleado().getApPaterno());
+            modeloTabla.setColumnCount(0);
+            modeloTabla.setRowCount(0);
+
+            modeloTabla.addColumn("ID Venta");
+            modeloTabla.addColumn("Fecha");
+            modeloTabla.addColumn("Hora");
+            modeloTabla.addColumn("Cliente");
+            modeloTabla.addColumn("Empleado");
+            modeloTabla.addColumn("Subtotal");
+            modeloTabla.addColumn("IGV");
+            modeloTabla.addColumn("Total");
+
+            for (Venta v : lista) {
+                modeloTabla.addRow(new Object[]{
+                    v.getIdVenta(),
+                    formato.format(v.getFecha()),
+                    v.getHora(),
+                    v.getCliente().getNombre() + " " + v.getCliente().getApPaterno(),
+                    v.getEmpleado().getNombre() + " " + v.getEmpleado().getApPaterno(),
+                    String.format("%.2f", v.getSubtotal()),
+                    String.format("%.2f", v.getIgv()),
+                    String.format("%.2f", v.getTotal())
+                });
+            }
+
+            txtGanancia.setText("S/ " + String.format("%.2f",controlador.gananciaVentas(inicio, fin)));
+            txtTotal.setText("S/ " + String.format("%.2f", controlador.totalVentas(inicio, fin)));
+            txtCantidad.setText(String.valueOf(lista.size()));
+
+            Mensajes.exito(this, "Reporte de ventas generado correctamente.");
+
+        } catch (Exception e) {
+            Mensajes.error(this, "No se pudo generar el reporte de ventas.");
+        }
+    }
+
+    private void generarReporteCompras() {
+        try {
+            Date inicio = obtenerFechaSQL(txtFechaInicio.getText().trim());
+            Date fin = obtenerFechaSQL(txtFechaFin.getText().trim());
+
+            List<Compra> lista = controlador.reporteCompras(inicio, fin);
+
+            modeloTabla.setColumnCount(0);
+            modeloTabla.setRowCount(0);
+
+            modeloTabla.addColumn("ID Compra");
+            modeloTabla.addColumn("Fecha");
+            modeloTabla.addColumn("Proveedor");
+            modeloTabla.addColumn("Empleado");
+            modeloTabla.addColumn("Total");
+
+            for (Compra c : lista) {
+                modeloTabla.addRow(new Object[]{
+                    c.getIdCompra(),
+                    formato.format(c.getFecha()),
+                    c.getProveedor().getRazonSocial(),
+                    c.getEmpleado().getNombre() + " " + c.getEmpleado().getApPaterno(),
+                    String.format("%.2f", c.getTotal())
+                });
+            }
+
+            txtGanancia.setText("-");
+            txtTotal.setText("S/ " + String.format("%.2f", controlador.totalCompras(inicio, fin)));
+            txtCantidad.setText(String.valueOf(lista.size()));
+
+            Mensajes.exito(this, "Reporte de compras generado correctamente.");
+
+        } catch (Exception e) {
+            Mensajes.error(this, "No se pudo generar el reporte de compras.");
+        }
+    }
+
+    private void generarReporteInventario() {
+        try {
+            List<Producto> lista = controlador.reporteInventario();
+
+            modeloTabla.setColumnCount(0);
+            modeloTabla.setRowCount(0);
+
+            modeloTabla.addColumn("Código");
+            modeloTabla.addColumn("Producto");
+            modeloTabla.addColumn("Categoría");
+            modeloTabla.addColumn("Marca");
+            modeloTabla.addColumn("Stock");
+            modeloTabla.addColumn("Stock Mínimo");
+            modeloTabla.addColumn("Estado");
+
+            for (Producto p : lista) {
+                String estadoStock;
+
+                if (p.getStock() == 0) {
+                    estadoStock = "Sin stock";
+                } else if (p.getStock() <= p.getStockMinimo()) {
+                    estadoStock = "Stock bajo";
+                } else {
+                estadoStock = "Normal";
                 }
-            } else {
-                JOptionPane.showMessageDialog(this, "Reporte no encontrado");
+
+                modeloTabla.addRow(new Object[]{
+                    p.getCodigo(),
+                    p.getNombre(),
+                    p.getCategoria() != null ? p.getCategoria().getNombre() : "",
+                    p.getMarca(),
+                    p.getStock(),
+                    p.getStockMinimo(),
+                    estadoStock
+                });
             }
+
+            txtGanancia.setText("-");
+            txtTotal.setText("-");
+            txtCantidad.setText(String.valueOf(lista.size()));
+
+            Mensajes.exito(this, "Reporte de inventario generado correctamente.");
+
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Ingrese un ID válido");
+            Mensajes.error(this, "No se pudo generar el reporte de inventario.");
         }
     }
 
-    private void listar() {
-        modeloTabla.setRowCount(0);
-
-        List<Reporte> lista = controlador.listarReportes();
-
-        for (Reporte r : lista) {
-            modeloTabla.addRow(new Object[]{
-            r.getIdReporte(),
-            r.getEmpleado().getNombre() + " " + r.getEmpleado().getApPaterno(),
-            r.getTipoReporte(),
-            r.getFechaInicio(),
-            r.getFechaFin(),
-            r.getDescripcion(),
-            r.getTotal()
-            });
-        }
-    }
-
-    private void exportar() {
-        JOptionPane.showMessageDialog(this, "Exportación pendiente para la siguiente mejora");
-    }
-
-
-    //validaciones
     private boolean validarCampos() {
 
-        if (cboEmpleado.getSelectedIndex() == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un empleado");
-            cboEmpleado.requestFocus();
-            return false;
-        }
-
         if (cboTipoReporte.getSelectedIndex() == 0) {
-            JOptionPane.showMessageDialog(this, "Seleccione el tipo de reporte");
+            Mensajes.advertencia(this, "Seleccione el tipo de reporte.");
             cboTipoReporte.requestFocus();
             return false;
         }
 
-        if (Validaciones.estaVacio(txtFechaInicio.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la fecha de inicio");
-            txtFechaInicio.requestFocus();
-            return false;
-        }
-    
-        if (!Validaciones.fechaValida(txtFechaInicio.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "La fecha de inicio debe tener formato dd/MM/yyyy");
-            txtFechaInicio.requestFocus();
-            return false;
+        String tipo = cboTipoReporte.getSelectedItem().toString();
+
+        if (!tipo.equals("Inventario")) {
+
+            if (Validaciones.estaVacio(txtFechaInicio.getText())) {
+                Mensajes.advertencia(this, "Ingrese la fecha de inicio.");
+                txtFechaInicio.requestFocus();
+                return false;
+            }
+
+            if (!Validaciones.fechaValida(txtFechaInicio.getText().trim())) {
+                Mensajes.advertencia(this, "La fecha de inicio debe tener formato dd/MM/yyyy.");
+                txtFechaInicio.requestFocus();
+                return false;
+            }
+
+            if (Validaciones.estaVacio(txtFechaFin.getText())) {
+                Mensajes.advertencia(this, "Ingrese la fecha fin.");
+                txtFechaFin.requestFocus();
+                return false;
+            }
+
+            if (!Validaciones.fechaValida(txtFechaFin.getText().trim())) {
+                Mensajes.advertencia(this, "La fecha fin debe tener formato dd/MM/yyyy.");
+                txtFechaFin.requestFocus();
+                return false;
+            }
         }
 
-        if (Validaciones.estaVacio(txtFechaFin.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la fecha fin");
-            txtFechaFin.requestFocus();
-            return false;
-        }
-
-        if (!Validaciones.fechaValida(txtFechaFin.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "La fecha fin debe tener formato dd/MM/yyyy");
-            txtFechaFin.requestFocus();
-            return false;
-        }
-
-        if (!Validaciones.estaVacio(txtTotalVentas.getText())
-            && !Validaciones.decimalValido(txtTotalVentas.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El total de ventas debe ser numérico");
-            txtTotalVentas.requestFocus();
-            return false;
-        }
-
-        if (!Validaciones.estaVacio(txtTotalProductos.getText())
-            && !Validaciones.enteroValido(txtTotalProductos.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El total de productos debe ser numérico");
-            txtTotalProductos.requestFocus();
-            return false;
-        }
         return true;
     }
-    
+
+    private void exportar() {
+        Mensajes.advertencia(this, "La exportación a PDF se implementará como mejora final.");
+    }
+
     private void limpiar() {
-        txtIdReporte.setText("");
         txtFechaInicio.setText("");
         txtFechaFin.setText("");
-        txtTotalVentas.setText("");
-        txtTotalProductos.setText("");
+        txtTotal.setText("");
+        txtCantidad.setText("");
+        txtGanancia.setText("");
 
-        if (cboEmpleado.getItemCount() > 0) {
-            cboEmpleado.setSelectedIndex(0);
-        }
-    
         cboTipoReporte.setSelectedIndex(0);
+
+        modeloTabla.setColumnCount(0);
         modeloTabla.setRowCount(0);
-        txtIdReporte.requestFocus();
+
+        cboTipoReporte.requestFocus();
+    }
+    
+    private void actualizarFormulario() {
+
+        String tipo = cboTipoReporte.getSelectedItem().toString();
+    
+        boolean usaFechas = !tipo.equals("Inventario");
+
+        lblFechaInicio.setVisible(usaFechas);
+        txtFechaInicio.setVisible(usaFechas);
+
+        lblFechaFin.setVisible(usaFechas);
+        txtFechaFin.setVisible(usaFechas);
+
+        if (tipo.equals("Inventario")) {
+            lblTotal.setText("Productos:");
+        } else {
+            lblTotal.setText("Total:");
+        }
     }
 }

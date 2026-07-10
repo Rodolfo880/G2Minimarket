@@ -23,11 +23,14 @@ public class Principal extends JFrame {
     private JMenuBar barraMenu;
     
     // Menús
+    private JMenu menuDashboard;
     private JMenu menuMantenimiento;
     private JMenu menuProcesos;
     private JMenu menuReportes;
     private JMenu menuArchivo;
 
+    //Opciones Dashboard;
+    private JMenuItem itemDashboard;
     // Opciones Archivo
     private JMenuItem itemCerrarSesion;
     private JMenuItem itemSalir;
@@ -62,6 +65,7 @@ public class Principal extends JFrame {
         escritorio = new JDesktopPane();
         add(escritorio, BorderLayout.CENTER);
         crearMenu();
+        abrirDashboard();
     }
    
     private void abrirFormulario(JInternalFrame frm){
@@ -77,12 +81,15 @@ public class Principal extends JFrame {
 
     private void crearMenu() {
         barraMenu = new JMenuBar();
+        menuDashboard = new JMenu("Dashboard"); 
         menuMantenimiento = new JMenu("Mantenimiento");
         menuProcesos = new JMenu("Procesos");
         menuReportes = new JMenu("Reportes");
         menuArchivo = new JMenu("Archivo");
 
-        // Mantenimiento
+        //icono dashboard
+        itemDashboard = new JMenuItem("Inicio", Iconos.cargar("/imagenes/dashboard.png", 20, 20));
+        // Mantenimiento iconos
         itemEmpleado = new JMenuItem("Empleado", Iconos.cargar("/imagenes/empleado.png", 20, 20));
         itemCliente = new JMenuItem("Cliente", Iconos.cargar("/imagenes/cliente.png", 20, 20));
         itemProveedor = new JMenuItem("Proveedor", Iconos.cargar("/imagenes/proveedor.png", 20, 20));
@@ -91,7 +98,7 @@ public class Principal extends JFrame {
         itemInventario = new JMenuItem("Inventario", Iconos.cargar("/imagenes/inventario.png", 20, 20));
         itemUsuario = new JMenuItem("Usuario", Iconos.cargar("/imagenes/usuario.png", 20, 20));
 
-        // Procesos
+        // Procesos iconos
         itemCompra = new JMenuItem("Compra", Iconos.cargar("/imagenes/compra.png", 20, 20));
         itemVenta = new JMenuItem("Venta", Iconos.cargar("/imagenes/venta.png", 20, 20));
         itemAsistencia = new JMenuItem("Asistencia", Iconos.cargar("/imagenes/asistencia.png", 20, 20));
@@ -99,6 +106,8 @@ public class Principal extends JFrame {
         itemCerrarSesion = new JMenuItem("Cerrar sesión", Iconos.cargar("/imagenes/cerrar_sesion.png", 20, 20));
         itemSalir = new JMenuItem("Salir", Iconos.cargar("/imagenes/salir.png", 20, 20));
 
+        //dashboard
+        menuDashboard.add(itemDashboard);
         //ARCHIVO
         menuArchivo.add(itemCerrarSesion);
         menuArchivo.addSeparator();
@@ -122,6 +131,7 @@ public class Principal extends JFrame {
         menuReportes.add(itemReporte);
 
         //........
+        barraMenu.add(menuDashboard);
         barraMenu.add(menuMantenimiento);
         barraMenu.add(menuProcesos);
         barraMenu.add(menuReportes);
@@ -150,7 +160,9 @@ public class Principal extends JFrame {
         itemVenta.addActionListener(e -> abrirVenta());
         itemAsistencia.addActionListener(e -> abrirAsistencia());
         itemReporte.addActionListener(e -> abrirReporte());
-
+        
+        itemDashboard.addActionListener(e -> abrirDashboard());
+        
     }
 
     // MÉTODOS 
@@ -196,5 +208,9 @@ public class Principal extends JFrame {
 
     private void abrirReporte() {
         abrirFormulario(new FrmReporte());
+    }
+    
+    private void abrirDashboard() {
+        abrirFormulario(new FrmDashboard());
     }
 }

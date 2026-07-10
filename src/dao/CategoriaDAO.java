@@ -15,28 +15,26 @@ import java.util.List;
  * @author USUARIO
  */
 public class CategoriaDAO {
+
     public boolean registrar(Categoria cat) {
-
-        String sql = """
-            INSERT INTO Categoria
-            (nombre, descripcion, estado)
-            VALUES (?, ?, ?)
-        """;
-
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement ps = cn.prepareStatement(
+                "INSERT INTO Categoria (nombre, descripcion, estado) "
+              + "VALUES (?, ?, ?)"
+            );
 
             ps.setString(1, cat.getNombre());
             ps.setString(2, cat.getDescripcion());
             ps.setBoolean(3, cat.isEstado());
 
-            ps.executeUpdate();
+            int res = ps.executeUpdate();
 
             ps.close();
             ConexionBD.cerrar(cn);
 
-            return true;
+            return res > 0;
 
         } catch (SQLException e) {
             System.out.println("Error registrar categoría: " + e.getMessage());
@@ -45,30 +43,28 @@ public class CategoriaDAO {
     }
 
     public boolean actualizar(Categoria cat) {
-
-        String sql = """
-            UPDATE Categoria SET
-                nombre = ?,
-                descripcion = ?,
-                estado = ?
-            WHERE idCategoria = ?
-        """;
-
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement ps = cn.prepareStatement(
+                "UPDATE Categoria SET "
+              + "nombre = ?, "
+              + "descripcion = ?, "
+              + "estado = ? "
+              + "WHERE idCategoria = ?"
+            );
 
             ps.setString(1, cat.getNombre());
             ps.setString(2, cat.getDescripcion());
             ps.setBoolean(3, cat.isEstado());
             ps.setInt(4, cat.getIdCategoria());
 
-            ps.executeUpdate();
+            int res = ps.executeUpdate();
 
             ps.close();
             ConexionBD.cerrar(cn);
 
-            return true;
+            return res > 0;
 
         } catch (SQLException e) {
             System.out.println("Error actualizar categoría: " + e.getMessage());
@@ -77,24 +73,25 @@ public class CategoriaDAO {
     }
 
     public boolean eliminar(int idCategoria) {
-
         if (tieneProductosAsociados(idCategoria)) {
             return desactivar(idCategoria);
         }
 
-        String sql = "DELETE FROM Categoria WHERE idCategoria = ?";
-
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement ps = cn.prepareStatement(
+                "DELETE FROM Categoria WHERE idCategoria = ?"
+            );
 
             ps.setInt(1, idCategoria);
-            ps.executeUpdate();
+
+            int res = ps.executeUpdate();
 
             ps.close();
             ConexionBD.cerrar(cn);
 
-            return true;
+            return res > 0;
 
         } catch (SQLException e) {
             System.out.println("Error eliminar categoría: " + e.getMessage());
@@ -103,85 +100,99 @@ public class CategoriaDAO {
     }
 
     public boolean desactivar(int idCategoria) {
-
-        String sql = "UPDATE Categoria SET estado = 0 WHERE idCategoria = ?";
-
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement ps = cn.prepareStatement(
+                "UPDATE Categoria SET estado = 0 WHERE idCategoria = ?"
+            );
 
             ps.setInt(1, idCategoria);
-            ps.executeUpdate();
+
+            int res = ps.executeUpdate();
 
             ps.close();
             ConexionBD.cerrar(cn);
 
-            return true;
+            return res > 0;
 
         } catch (SQLException e) {
             System.out.println("Error desactivar categoría: " + e.getMessage());
             return false;
         }
     }
-
-    public boolean tieneProductosAsociados(int idCategoria) {
-
-        String sql = "SELECT COUNT(*) FROM Producto WHERE idCategoria = ?";
-
+    
+    public boolean activar(int idCategoria) {
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement ps = cn.prepareStatement(
+                "UPDATE Categoria SET estado = 1 WHERE idCategoria = ?"
+            );
+
+            ps.setInt(1, idCategoria);
+
+            int res = ps.executeUpdate();
+
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+            return res > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Error activar categoría: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean tieneProductosAsociados(int idCategoria) {
+        try {
+            Connection cn = ConexionBD.conectar();
+
+            PreparedStatement ps = cn.prepareStatement(
+                "SELECT COUNT(*) FROM Producto WHERE idCategoria = ?"
+            );
 
             ps.setInt(1, idCategoria);
 
             ResultSet rs = ps.executeQuery();
 
+            boolean tieneProductos = false;
+
             if (rs.next()) {
-                boolean tieneProductos = rs.getInt(1) > 0;
-
-                rs.close();
-                ps.close();
-                ConexionBD.cerrar(cn);
-
-                return tieneProductos;
+                tieneProductos = rs.getInt(1) > 0;
             }
 
             rs.close();
             ps.close();
             ConexionBD.cerrar(cn);
 
+            return tieneProductos;
+
         } catch (SQLException e) {
             System.out.println("Error verificar productos asociados a categoría: " + e.getMessage());
+            return false;
         }
-
-        return false;
     }
 
     public Categoria buscarPorId(int idCategoria) {
-
-        String sql = "SELECT * FROM Categoria WHERE idCategoria = ?";
+        Categoria cat = null;
 
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement ps = cn.prepareStatement(
+                "SELECT idCategoria, nombre, descripcion, estado "
+              + "FROM Categoria "
+              + "WHERE idCategoria = ?"
+            );
 
             ps.setInt(1, idCategoria);
 
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                Categoria cat = new Categoria();
-
-                cat.setIdCategoria(rs.getInt("idCategoria"));
-                cat.setNombre(rs.getString("nombre"));
-                cat.setDescripcion(rs.getString("descripcion"));
-                cat.setEstado(rs.getBoolean("estado"));
-
-                rs.close();
-                ps.close();
-                ConexionBD.cerrar(cn);
-
-                return cat;
+                cat = convertirCategoria(rs);
             }
 
             rs.close();
@@ -192,30 +203,25 @@ public class CategoriaDAO {
             System.out.println("Error buscar categoría: " + e.getMessage());
         }
 
-        return null;
+        return cat;
     }
 
     public List<Categoria> listar() {
-
         List<Categoria> lista = new ArrayList<>();
-
-        String sql = "SELECT * FROM Categoria ORDER BY idCategoria DESC";
 
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement ps = cn.prepareStatement(
+                "SELECT idCategoria, nombre, descripcion, estado "
+              + "FROM Categoria "
+              + "ORDER BY idCategoria DESC"
+            );
 
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                Categoria cat = new Categoria();
-
-                cat.setIdCategoria(rs.getInt("idCategoria"));
-                cat.setNombre(rs.getString("nombre"));
-                cat.setDescripcion(rs.getString("descripcion"));
-                cat.setEstado(rs.getBoolean("estado"));
-
-                lista.add(cat);
+                lista.add(convertirCategoria(rs));
             }
 
             rs.close();
@@ -229,27 +235,23 @@ public class CategoriaDAO {
         return lista;
     }
 
-    public List<Categoria> listarActivas() {
-
+    public List<Categoria> listarActivos() {
         List<Categoria> lista = new ArrayList<>();
-
-        String sql = "SELECT * FROM Categoria WHERE estado = 1 ORDER BY nombre ASC";
 
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement ps = cn.prepareStatement(
+                "SELECT idCategoria, nombre, descripcion, estado "
+              + "FROM Categoria "
+              + "WHERE estado = 1 "
+              + "ORDER BY nombre ASC"
+            );
 
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                Categoria cat = new Categoria();
-
-                cat.setIdCategoria(rs.getInt("idCategoria"));
-                cat.setNombre(rs.getString("nombre"));
-                cat.setDescripcion(rs.getString("descripcion"));
-                cat.setEstado(rs.getBoolean("estado"));
-
-                lista.add(cat);
+                lista.add(convertirCategoria(rs));
             }
 
             rs.close();
@@ -264,34 +266,43 @@ public class CategoriaDAO {
     }
 
     public boolean existeNombre(String nombre) {
-
-        String sql = "SELECT COUNT(*) FROM Categoria WHERE UPPER(nombre) = UPPER(?)";
-
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement ps = cn.prepareStatement(
+                "SELECT COUNT(*) FROM Categoria WHERE UPPER(nombre) = UPPER(?)"
+            );
 
             ps.setString(1, nombre.trim());
 
             ResultSet rs = ps.executeQuery();
 
+            boolean existe = false;
+
             if (rs.next()) {
-                boolean existe = rs.getInt(1) > 0;
-
-                rs.close();
-                ps.close();
-                ConexionBD.cerrar(cn);
-
-                return existe;
+                existe = rs.getInt(1) > 0;
             }
 
             rs.close();
             ps.close();
             ConexionBD.cerrar(cn);
 
+            return existe;
+
         } catch (SQLException e) {
             System.out.println("Error verificar nombre de categoría: " + e.getMessage());
+            return false;
         }
-        return false;
+    }
+
+    private Categoria convertirCategoria(ResultSet rs) throws SQLException {
+        Categoria cat = new Categoria();
+
+        cat.setIdCategoria(rs.getInt("idCategoria"));
+        cat.setNombre(rs.getString("nombre"));
+        cat.setDescripcion(rs.getString("descripcion"));
+        cat.setEstado(rs.getBoolean("estado"));
+
+        return cat;
     }
 }

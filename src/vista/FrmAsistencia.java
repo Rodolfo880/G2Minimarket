@@ -234,56 +234,57 @@ public class FrmAsistencia extends JInternalFrame {
             }
             
             if (asistencia.getEmpleado() == null) {
-                JOptionPane.showMessageDialog(this, "Seleccione un empleado");
+                Mensajes.advertencia(this, "Seleccione un empleado");
             return;
         }
 
         if (controlador.registrarAsistencia(asistencia)) {
-            JOptionPane.showMessageDialog(this, "Asistencia registrada correctamente");
+            Mensajes.exito(this, "Asistencia registrada correctamente");
             listar();
             limpiar();
             } else {
-                JOptionPane.showMessageDialog(this, "No se pudo registrar asistencia");
+                Mensajes.error(this, "No se pudo registrar asistencia");
             }
 
             } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Revise fecha u horas. Formato fecha: dd/MM/yyyy, hora: HH:mm:ss");
+            Mensajes.advertencia(this, "Revise fecha u horas. Formato fecha: dd/MM/yyyy, hora: HH:mm:ss");
         }
     }
 
     private void registrarSalida() {
         try {
+            if (txtIdAsistencia.getText().trim().isEmpty()) {
+                Mensajes.advertencia(this, "Primero busque una asistencia para registrar la salida.");
+                return;
+            }
+
+            if ("Salida registrada".equals(txtEstado.getText())) {
+                Mensajes.advertencia(this, "La salida ya fue registrada.");
+                return;
+            }
+
+            if ("Falta".equals(txtEstado.getText())) {
+                Mensajes.advertencia(this, "No se puede registrar la salida de una asistencia marcada como falta.");
+                return;
+            }
+
             if (!validarCampos()) {
-            return;
-        }
-        if (txtIdAsistencia.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Busque primero una asistencia");
-            return;
-        }
+                return;
+            }
 
-        Asistencia asistencia = leerDatos();
-        asistencia.setIdAsistencia(Integer.parseInt(txtIdAsistencia.getText().trim()));
+            Asistencia asistencia = leerDatos();
+            asistencia.setIdAsistencia(Integer.parseInt(txtIdAsistencia.getText().trim()));
 
-        if (controlador.actualizarAsistencia(asistencia)) {
-            JOptionPane.showMessageDialog(this, "Asistencia actualizada correctamente");
-            listar();
-            limpiar();
-        } else {
-            JOptionPane.showMessageDialog(this, "No se pudo actualizar asistencia");
-        }
-        
-        if ("Salida registrada".equals(txtEstado.getText())) {
-            Mensajes.advertencia(this,"La salida ya fue registrada.");
-            return;
-        }
-        
-        if ("Falta".equals(txtEstado.getText())) {
-            Mensajes.advertencia(this,"No se puede registrar la salida de una asistencia marcada como falta.");
-            return;
-        }
+            if (controlador.actualizarAsistencia(asistencia)) {
+                Mensajes.exito(this, "Salida registrada correctamente");
+                listar();
+                limpiar();
+            } else {
+                Mensajes.error(this, "No se pudo registrar la salida");
+            }
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Revise fecha u horas. Formato fecha: dd/MM/yyyy, hora: HH:mm:ss");
+            Mensajes.advertencia(this, "Revise fecha u horas. Formato fecha: dd/MM/yyyy, hora: HH:mm:ss");
         }
     }
 
@@ -358,21 +359,27 @@ public class FrmAsistencia extends JInternalFrame {
             int id = Integer.parseInt(txtIdAsistencia.getText().trim());
 
             if (controlador.eliminarAsistencia(id)) {
-                JOptionPane.showMessageDialog(this, "Asistencia eliminada correctamente");
+                Mensajes.exito(this, "Asistencia eliminada correctamente");
                 listar();
                 limpiar();
             } else {
-                JOptionPane.showMessageDialog(this, "No se pudo eliminar asistencia");
+                Mensajes.error(this, "No se pudo eliminar asistencia");
             }
         }
     }
 
     private void buscar() {
         try {
+            if (txtIdAsistencia.getText().trim().isEmpty()) {
+                Mensajes.advertencia(this, "Ingrese el ID de la asistencia.");
+                txtIdAsistencia.requestFocus();
+                return;
+            }
+
             int id = Integer.parseInt(txtIdAsistencia.getText().trim());
-    
+
             Asistencia asistencia = controlador.buscarAsistencia(id);
-    
+
             if (asistencia != null) {
                 txtFecha.setText(new java.text.SimpleDateFormat("dd/MM/yyyy").format(asistencia.getFecha()));
                 txtHoraEntrada.setText(asistencia.getHoraEntrada());
@@ -382,15 +389,25 @@ public class FrmAsistencia extends JInternalFrame {
 
                 if (asistencia.getEmpleado() != null) {
                     cboEmpleado.setSelectedItem(
-                    asistencia.getEmpleado().getNombre() + " " + asistencia.getEmpleado().getApPaterno()
+                        asistencia.getEmpleado().getNombre() + " "
+                        + asistencia.getEmpleado().getApPaterno()
                     );
                 }
-            } else {
-                JOptionPane.showMessageDialog(this, "Asistencia no encontrada");
-            }
+
+                txtIdAsistencia.setEditable(false);
     
+                btnRegistrarEntrada.setEnabled(false);
+                btnRegistarSalida.setEnabled(true);
+                btnEliminar.setEnabled(true);
+
+                Mensajes.exito(this, "Asistencia encontrada correctamente.");
+
+            } else {
+                Mensajes.advertencia(this, "Asistencia no encontrada.");
+            }
+
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Ingrese un ID válido");
+            Mensajes.advertencia(this, "Ingrese un ID válido.");
         }
     }
 
@@ -440,7 +457,10 @@ public class FrmAsistencia extends JInternalFrame {
         }
 
         txtIdAsistencia.setEditable(true);
+
         btnRegistrarEntrada.setEnabled(true);
+        btnRegistarSalida.setEnabled(true);
+        btnEliminar.setEnabled(false);
 
         txtIdAsistencia.requestFocus();
     }

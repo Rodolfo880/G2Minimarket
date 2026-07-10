@@ -71,10 +71,6 @@ private ProveedorDAO proveedorDAO;
         return proveedorDAO.buscarPorRuc(ruc.trim());
     }
 
-    public List<Proveedor> listarProveedores() {
-        return proveedorDAO.listar();
-    }
-
     public boolean existeDocumento(String nroDocumento) {
 
         if (nroDocumento == null || nroDocumento.trim().isEmpty()) {
@@ -91,5 +87,21 @@ private ProveedorDAO proveedorDAO;
         }
 
         return proveedorDAO.existeRuc(ruc.trim());
+    }
+    
+    public boolean activarProveedor(int idPersona){
+        return proveedorDAO.activar(idPersona);
+    }
+
+    public List<Proveedor> listarProveedoresActivos(){
+        return proveedorDAO.listarActivos();
+    }
+
+    public List<Proveedor> listarTodosLosProveedores(){
+        return proveedorDAO.listar();
+    }
+    
+    public List<Proveedor> listarProveedores() {
+        return proveedorDAO.listarActivos();
     }
 }

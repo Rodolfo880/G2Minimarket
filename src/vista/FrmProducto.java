@@ -16,10 +16,10 @@ import java.util.List;
 import java.awt.Color;
 import java.awt.Font;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JInternalFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -50,7 +50,9 @@ public class FrmProducto extends JInternalFrame{
     private JComboBox<String> cboCategoria, cboEstado;
 
     private JButton btnRegistrar, btnActualizar, btnEliminar, btnBuscar;
-    private JButton btnListar, btnLimpiar;
+    private JButton btnListar, btnLimpiar,btnActivar;
+    
+    private JCheckBox chkMostrarInactivos;
 
     private JTable tablaProducto;
     private DefaultTableModel modeloTabla;
@@ -152,19 +154,28 @@ public class FrmProducto extends JInternalFrame{
         btnBuscar = new JButton("Buscar");
         btnBuscar.setBounds(590, 275, 125, 35);
 
-        btnListar = new JButton("Listar");
-        btnListar.setBounds(730, 275, 125, 35);
+        //btnListar = new JButton("Listar");
+        //btnListar.setBounds(730, 275, 125, 35);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(870, 275, 125, 35);
+        btnLimpiar.setBounds(730, 275, 125, 35);
+        
+        btnActivar = new JButton("Activar");
+        btnActivar.setBounds(870, 275, 125, 35);
+        
+        //chec
+        chkMostrarInactivos = new JCheckBox("Mostrar inactivos");
+        chkMostrarInactivos.setBounds(940, 330, 170, 25);
+        chkMostrarInactivos.setBackground(Color.WHITE);
 
         //Cargar iconos
         btnRegistrar.setIcon(Iconos.cargar("/imagenes/registrar.png", 20, 20));
         btnActualizar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
         btnEliminar.setIcon(Iconos.cargar("/imagenes/eliminar.png", 20, 20));
         btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
-        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        //btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
         btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
+        btnActivar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
         
         
         lblListaProductos = new JLabel("LISTADO DE PRODUCTOS");
@@ -200,8 +211,10 @@ public class FrmProducto extends JInternalFrame{
         btnActualizar.addActionListener(e -> actualizar());
         btnEliminar.addActionListener(e -> eliminar());
         btnBuscar.addActionListener(e -> buscar());
-        btnListar.addActionListener(e -> listar());
+        //btnListar.addActionListener(e -> listar());
         btnLimpiar.addActionListener(e -> limpiar());
+        btnActivar.addActionListener(e -> activar());
+        chkMostrarInactivos.addActionListener(e -> listar());
 
         panel.add(lblTitulo);
         panel.add(lblIdProducto);
@@ -229,8 +242,10 @@ public class FrmProducto extends JInternalFrame{
         panel.add(btnActualizar);
         panel.add(btnEliminar);
         panel.add(btnBuscar);
-        panel.add(btnListar);
+        //panel.add(btnListar);
         panel.add(btnLimpiar);
+        panel.add(btnActivar);
+        panel.add(chkMostrarInactivos);
 
         panel.add(scrollTabla);
 
@@ -281,7 +296,7 @@ public class FrmProducto extends JInternalFrame{
             Producto pro = leerDatos();
 
             if (pro.getCategoria() == null) {
-                JOptionPane.showMessageDialog(this, "Seleccione una categoría");
+                Mensajes.advertencia(this, "Seleccione una categoría");
                 return;
             }
 
@@ -308,26 +323,27 @@ public class FrmProducto extends JInternalFrame{
                 }
             }
 
-            JOptionPane.showMessageDialog(this, "Producto registrado correctamente");
+            Mensajes.exito(this, "Producto registrado correctamente");
             listar();
             limpiar();
 
         } else {
-            JOptionPane.showMessageDialog(this, "No se pudo registrar el producto");
+            Mensajes.error(this, "No se pudo registrar el producto");
         }
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Revise los datos ingresados");
+            Mensajes.advertencia(this, "Revise los datos ingresados");
         }
     }
 
     private void actualizar() {
         try {
-            if (!validarCampos()) {
-               return;
-            }
             if (txtIdProducto.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Busque primero un producto");
+                Mensajes.advertencia(this, "Primero busque un producto para actualizar.");
+                return;
+            }
+
+            if (!validarCampos()) {
                 return;
             }
 
@@ -335,7 +351,7 @@ public class FrmProducto extends JInternalFrame{
             pro.setIdProducto(Integer.parseInt(txtIdProducto.getText().trim()));
 
             if (controlador.actualizarProducto(pro)) {
-                
+
                 Inventario inv = controladorInventario.buscarPorProducto(pro.getIdProducto());
 
                 if (inv != null) {
@@ -345,16 +361,17 @@ public class FrmProducto extends JInternalFrame{
                     inv.verificarStock();
                     controladorInventario.actualizarInventario(inv, pro.getIdProducto());
                 }
-                
-                JOptionPane.showMessageDialog(this, "Producto actualizado correctamente");
+
+                Mensajes.exito(this, "Producto actualizado correctamente");
                 listar();
                 limpiar();
+
             } else {
-                JOptionPane.showMessageDialog(this, "No se pudo actualizar el producto");
+                Mensajes.error(this, "No se pudo actualizar el producto");
             }
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Revise los datos ingresados");
+            Mensajes.advertencia(this, "Revise los datos ingresados");
         }
     }
 
@@ -368,55 +385,55 @@ public class FrmProducto extends JInternalFrame{
         }
 
         if (Validaciones.estaVacio(txtNombre.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el nombre del producto");
+            Mensajes.advertencia(this, "Ingrese el nombre del producto");
             txtNombre.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtMarca.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la marca");
+            Mensajes.advertencia(this, "Ingrese la marca");
             txtMarca.requestFocus();
             return false;
         }
 
         if (cboCategoria.getSelectedIndex() == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione una categoría");
+            Mensajes.advertencia(this, "Seleccione una categoría");
             cboCategoria.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtPrecioCompra.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el precio de compra");
+            Mensajes.advertencia(this, "Ingrese el precio de compra");
             txtPrecioCompra.requestFocus();
             return false;
         }
 
         if (!Validaciones.decimalValido(txtPrecioCompra.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El precio de compra debe ser numérico");
+            Mensajes.advertencia(this, "El precio de compra debe ser numérico");
             txtPrecioCompra.requestFocus();
             return false;
         }
 
         if (Double.parseDouble(txtPrecioCompra.getText().trim()) <= 0) {
-            JOptionPane.showMessageDialog(this, "El precio de compra debe ser mayor que cero");
+            Mensajes.advertencia(this, "El precio de compra debe ser mayor que cero");
             txtPrecioCompra.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtPrecioVenta.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el precio de venta");
+            Mensajes.advertencia(this, "Ingrese el precio de venta");
             txtPrecioVenta.requestFocus();
             return false;
         }
 
         if (!Validaciones.decimalValido(txtPrecioVenta.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El precio de venta debe ser numérico");
+            Mensajes.advertencia(this, "El precio de venta debe ser numérico");
             txtPrecioVenta.requestFocus();
             return false;
         }    
 
         if (Double.parseDouble(txtPrecioVenta.getText().trim()) <= 0) {
-            JOptionPane.showMessageDialog(this, "El precio de venta debe ser mayor que cero");
+            Mensajes.advertencia(this, "El precio de venta debe ser mayor que cero");
             txtPrecioVenta.requestFocus();
             return false;
         }    
@@ -424,7 +441,7 @@ public class FrmProducto extends JInternalFrame{
         if (Double.parseDouble(txtPrecioVenta.getText().trim())
                 <= Double.parseDouble(txtPrecioCompra.getText().trim())) {
     
-            JOptionPane.showMessageDialog(this,
+            Mensajes.advertencia(this,
                 "El precio de venta debe ser mayor que el precio de compra");
 
             txtPrecioVenta.requestFocus();
@@ -432,25 +449,25 @@ public class FrmProducto extends JInternalFrame{
         }
 
         if (Validaciones.estaVacio(txtStock.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el stock");
+            Mensajes.advertencia(this, "Ingrese el stock");
             txtStock.requestFocus();
             return false;
         }
 
         if (!Validaciones.enteroValido(txtStock.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El stock debe ser numérico");
+            Mensajes.advertencia(this, "El stock debe ser numérico");
             txtStock.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtStockMinimo.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el stock mínimo");
+            Mensajes.advertencia(this, "Ingrese el stock mínimo");
             txtStockMinimo.requestFocus();
             return false;
         }
 
         if (!Validaciones.enteroValido(txtStockMinimo.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El stock mínimo debe ser numérico");
+            Mensajes.advertencia(this, "El stock mínimo debe ser numérico");
             txtStockMinimo.requestFocus();
             return false;
         }
@@ -460,7 +477,7 @@ public class FrmProducto extends JInternalFrame{
      
     private void eliminar() {
         if (txtIdProducto.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Primero busque el producto que desea eliminar.");
+            Mensajes.advertencia(this, "Primero busque el producto que desea eliminar.");
             return;
         }
 
@@ -481,14 +498,34 @@ public class FrmProducto extends JInternalFrame{
             Mensajes.error(this,"No se pudo eliminar el producto.");
         }
     }
+    
+    private void activar() {
+        if (txtIdProducto.getText().trim().isEmpty()) {
+            Mensajes.advertencia(this, "Primero busque el producto que desea activar.");
+            return;
+        }
 
+        int idProducto = Integer.parseInt(txtIdProducto.getText().trim());
+        if (!Mensajes.confirmar(this, "¿Desea activar este producto?")) {
+            return;
+        }
+
+        if (controlador.activarProducto(idProducto)) {
+            Mensajes.exito(this, "Producto activado correctamente.");
+            listar();
+            limpiar();
+        } else {
+            Mensajes.error(this, "No se pudo activar el producto.");
+        }
+    }
+    
     private void buscar() {
         String codigo = txtCodigo.getText().trim();
-    
+
         if (codigo.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Ingrese el código del producto");
+            Mensajes.advertencia(this, "Ingrese el código del producto");
             txtCodigo.requestFocus();
-            return;
+        return;
         }
 
         Producto pro = controlador.buscarPorCodigo(codigo);
@@ -507,19 +544,34 @@ public class FrmProducto extends JInternalFrame{
             if (pro.getCategoria() != null) {
                 cboCategoria.setSelectedItem(pro.getCategoria().getNombre());
             }
+
             txtCodigo.setEditable(false);
+
             btnRegistrar.setEnabled(false);
             btnActualizar.setEnabled(true);
+            btnEliminar.setEnabled(true);
+
+            if (pro.isEstado()) {
+                btnActivar.setEnabled(false);
+            } else {
+                btnActivar.setEnabled(true);
+            }
+
         } else {
-            JOptionPane.showMessageDialog(this, "Producto no encontrado");
+            Mensajes.advertencia(this, "Producto no encontrado");
         }
     }
 
     private void listar() {
         modeloTabla.setRowCount(0);
     
-        List<Producto> lista = controlador.listarProductos();
-
+        List<Producto> lista;
+        if (chkMostrarInactivos.isSelected()) {
+            lista = controlador.listarTodosLosProductos();
+        } else {
+            lista = controlador.listarProductosActivos();
+        }
+        
         for (Producto pro : lista) {
             modeloTabla.addRow(new Object[]{
                 pro.getIdProducto(),
@@ -545,15 +597,20 @@ public class FrmProducto extends JInternalFrame{
         txtPrecioVenta.setText("");
         txtStock.setText("");
         txtStockMinimo.setText("");
-    
+
         if (cboCategoria.getItemCount() > 0) {
             cboCategoria.setSelectedIndex(0);
         }
 
         cboEstado.setSelectedIndex(0);
-        txtCodigo.requestFocus();
+
         txtCodigo.setEditable(true);
+
         btnRegistrar.setEnabled(true);
-        btnActualizar.setEnabled(true);
-    }    
+        btnActualizar.setEnabled(false);
+        btnEliminar.setEnabled(false);
+        btnActivar.setEnabled(false);
+
+        txtCodigo.requestFocus();
+    }   
 }

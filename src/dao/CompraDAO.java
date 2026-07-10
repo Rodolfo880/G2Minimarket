@@ -16,24 +16,6 @@ import java.util.List;
  */
 public class CompraDAO {
     public boolean registrar(Compra compra) {
-
-        String sqlCompra = """
-            INSERT INTO Compra (idProveedor, idEmpleado, fecha, total)
-            VALUES (?, ?, ?, ?)
-        """;
-
-        String sqlDetalle = """
-            INSERT INTO DetalleCompra
-            (idCompra, idProducto, cantidad, precioCompra, subtotal)
-            VALUES (?, ?, ?, ?, ?)
-        """;
-
-        String sqlActualizarStock = """
-            UPDATE Producto
-            SET stock = stock + ?
-            WHERE idProducto = ?
-        """;
-
         Connection cn = null;
 
         try {
@@ -44,8 +26,9 @@ public class CompraDAO {
             int idEmpleado = obtenerIdEmpleado(cn, compra.getEmpleado().getIdPersona());
 
             PreparedStatement psCompra = cn.prepareStatement(
-                    sqlCompra,
-                    Statement.RETURN_GENERATED_KEYS
+                "INSERT INTO Compra (idProveedor, idEmpleado, fecha, total, estado) "
+              + "VALUES (?, ?, ?, ?, ?)",
+                Statement.RETURN_GENERATED_KEYS
             );
 
             psCompra.setInt(1, idProveedor);
@@ -57,8 +40,16 @@ public class CompraDAO {
                 psCompra.setDate(3, new java.sql.Date(System.currentTimeMillis()));
             }
 
+            compra.calcularTotal();
             psCompra.setDouble(4, compra.getTotal());
-            psCompra.executeUpdate();
+            psCompra.setString(5, "ACTIVA");
+
+            int resCompra = psCompra.executeUpdate();
+
+            if (resCompra == 0) {
+                cn.rollback();
+                return false;
+            }
 
             ResultSet rs = psCompra.getGeneratedKeys();
 
@@ -66,12 +57,23 @@ public class CompraDAO {
 
             if (rs.next()) {
                 idCompra = rs.getInt(1);
+            } else {
+                cn.rollback();
+                return false;
             }
 
-            PreparedStatement psDetalle = cn.prepareStatement(sqlDetalle);
-            PreparedStatement psStock = cn.prepareStatement(sqlActualizarStock);
+            PreparedStatement psDetalle = cn.prepareStatement(
+                "INSERT INTO DetalleCompra "
+              + "(idCompra, idProducto, cantidad, precioCompra, subtotal) "
+              + "VALUES (?, ?, ?, ?, ?)"
+            );
+
+            PreparedStatement psStock = cn.prepareStatement(
+                "UPDATE Producto SET stock = stock + ? WHERE idProducto = ?"
+            );
 
             for (DetalleCompra detalle : compra.getDetallesCompra()) {
+                detalle.calcularSubtotal();
 
                 psDetalle.setInt(1, idCompra);
                 psDetalle.setInt(2, detalle.getProducto().getIdProducto());
@@ -84,23 +86,17 @@ public class CompraDAO {
                 psStock.setInt(2, detalle.getProducto().getIdProducto());
                 psStock.executeUpdate();
             }
+
             rs.close();
             psCompra.close();
             psDetalle.close();
             psStock.close();
+
             cn.commit();
             return true;
 
         } catch (SQLException e) {
-
-            try {
-                if (cn != null) {
-                    cn.rollback();
-                }
-            } catch (SQLException ex) {
-                System.out.println("Error rollback compra: " + ex.getMessage());
-            }
-
+            hacerRollback(cn);
             System.out.println("Error registrar compra: " + e.getMessage());
             return false;
 
@@ -109,62 +105,85 @@ public class CompraDAO {
         }
     }
 
-    public List<Compra> listar() {
-        List<Compra> lista = new ArrayList<>();
+    public boolean eliminar(int idCompra) {
+        return anular(idCompra);
+    }
 
-        String sql = """
-            SELECT
-                c.idCompra,
-                c.fecha,
-                c.total,
+    public boolean anular(int idCompra) {
+        try {
+            Connection cn = ConexionBD.conectar();
 
-                pProv.idPersona AS idPersonaProveedor,
-                pProv.nombre AS nombreProveedor,
-                pr.ruc,
-                pr.razonSocial,
+            PreparedStatement ps = cn.prepareStatement(
+                "UPDATE Compra SET estado = 'ANULADA' WHERE idCompra = ?"
+            );
 
-                pEmp.idPersona AS idPersonaEmpleado,
-                pEmp.nombre AS nombreEmpleado,
-                e.codigoEmpleado
-            FROM Compra c
-            INNER JOIN Proveedor pr ON c.idProveedor = pr.idProveedor
-            INNER JOIN Persona pProv ON pr.idPersona = pProv.idPersona
-            INNER JOIN Empleado e ON c.idEmpleado = e.idEmpleado
-            INNER JOIN Persona pEmp ON e.idPersona = pEmp.idPersona
-            ORDER BY c.idCompra DESC
-        """;
+            ps.setInt(1, idCompra);
+    
+            int res = ps.executeUpdate();
+
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+            return res > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Error anular compra: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public Compra buscarPorId(int idCompra) {
+        Compra compra = null;
 
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement psCompra = cn.prepareStatement(
+                consultaCompra()
+              + "WHERE c.idCompra = ?"
+            );
+
+            psCompra.setInt(1, idCompra);
+
+            ResultSet rsCompra = psCompra.executeQuery();
+
+            if (rsCompra.next()) {
+                compra = convertirCompra(rsCompra);
+                cargarDetallesCompra(cn, compra);
+            }
+
+            rsCompra.close();
+            psCompra.close();
+            ConexionBD.cerrar(cn);
+
+        } catch (SQLException e) {
+            System.out.println("Error buscar compra: " + e.getMessage());
+        }
+
+        return compra;
+    }
+
+    public List<Compra> listar() {
+        List<Compra> lista = new ArrayList<>();
+
+        try {
+            Connection cn = ConexionBD.conectar();
+
+            PreparedStatement ps = cn.prepareStatement(
+                consultaCompra()
+              + "ORDER BY c.idCompra DESC"
+            );
+
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-
-                Proveedor proveedor = new Proveedor();
-                proveedor.setIdPersona(rs.getInt("idPersonaProveedor"));
-                proveedor.setNombre(rs.getString("nombreProveedor"));
-                proveedor.setRuc(rs.getString("ruc"));
-                proveedor.setRazonSocial(rs.getString("razonSocial"));
-
-                Empleado empleado = new Empleado();
-                empleado.setIdPersona(rs.getInt("idPersonaEmpleado"));
-                empleado.setNombre(rs.getString("nombreEmpleado"));
-                empleado.setCodigoEmpleado(rs.getString("codigoEmpleado"));
-
-                Compra compra = new Compra();
-                compra.setIdCompra(rs.getInt("idCompra"));
-                compra.setFecha(rs.getDate("fecha"));
-                compra.setTotal(rs.getDouble("total"));
-                compra.setProveedor(proveedor);
-                compra.setEmpleado(empleado);
-
-                lista.add(compra);
+                lista.add(convertirCompra(rs));
             }
+
             rs.close();
             ps.close();
             ConexionBD.cerrar(cn);
-            
+
         } catch (SQLException e) {
             System.out.println("Error listar compras: " + e.getMessage());
         }
@@ -172,161 +191,122 @@ public class CompraDAO {
         return lista;
     }
 
-    public Compra buscarPorId(int idCompra) {
+    private void cargarDetallesCompra(Connection cn, Compra compra) throws SQLException {
+        PreparedStatement ps = cn.prepareStatement(
+            "SELECT "
+          + "dc.idDetalleCompra, dc.cantidad, dc.precioCompra, dc.subtotal, "
+          + "p.idProducto, p.codigo, p.nombre, p.marca, "
+          + "p.precioCompra AS precioCompraProducto, "
+          + "p.precioVenta, p.stock, p.stockMinimo, p.estado, "
+          + "cat.idCategoria, cat.nombre AS nombreCategoria "
+          + "FROM DetalleCompra dc "
+          + "INNER JOIN Producto p ON dc.idProducto = p.idProducto "
+          + "INNER JOIN Categoria cat ON p.idCategoria = cat.idCategoria "
+          + "WHERE dc.idCompra = ?"
+        );
 
-        String sqlCompra = """
-            SELECT
-                c.idCompra,
-                c.fecha,
-                c.total,
+        ps.setInt(1, compra.getIdCompra());
 
-                pProv.idPersona AS idPersonaProveedor,
-                pProv.nombre AS nombreProveedor,
-                pr.ruc,
-                pr.razonSocial,
+        ResultSet rs = ps.executeQuery();
 
-                pEmp.idPersona AS idPersonaEmpleado,
-                pEmp.nombre AS nombreEmpleado,
-                e.codigoEmpleado
-            FROM Compra c
-            INNER JOIN Proveedor pr ON c.idProveedor = pr.idProveedor
-            INNER JOIN Persona pProv ON pr.idPersona = pProv.idPersona
-            INNER JOIN Empleado e ON c.idEmpleado = e.idEmpleado
-            INNER JOIN Persona pEmp ON e.idPersona = pEmp.idPersona
-            WHERE c.idCompra = ?
-        """;
+        while (rs.next()) {
+            Categoria categoria = new Categoria();
+            categoria.setIdCategoria(rs.getInt("idCategoria"));
+            categoria.setNombre(rs.getString("nombreCategoria"));
 
-        String sqlDetalle = """
-            SELECT
-                dc.idDetalleCompra,
-                dc.cantidad,
-                dc.precioCompra,
-                dc.subtotal,
+            Producto producto = new Producto();
+            producto.setIdProducto(rs.getInt("idProducto"));
+            producto.setCodigo(rs.getString("codigo"));
+            producto.setNombre(rs.getString("nombre"));
+            producto.setMarca(rs.getString("marca"));
+            producto.setPrecioCompra(rs.getDouble("precioCompraProducto"));
+            producto.setPrecioVenta(rs.getDouble("precioVenta"));
+            producto.setStock(rs.getInt("stock"));
+            producto.setStockMinimo(rs.getInt("stockMinimo"));
+            producto.setEstado(rs.getBoolean("estado"));
+            producto.setCategoria(categoria);
 
-                p.idProducto,
-                p.codigo,
-                p.nombre,
-                p.marca
-            FROM DetalleCompra dc
-            INNER JOIN Producto p ON dc.idProducto = p.idProducto
-            WHERE dc.idCompra = ?
-        """;
+            DetalleCompra detalle = new DetalleCompra();
+            detalle.setIdDetalleCompra(rs.getInt("idDetalleCompra"));
+            detalle.setCantidad(rs.getInt("cantidad"));
+            detalle.setPrecioCompra(rs.getDouble("precioCompra"));
+            detalle.setProducto(producto);
 
-        try {
-            Connection cn = ConexionBD.conectar();
-
-            PreparedStatement psCompra = cn.prepareStatement(sqlCompra);
-            psCompra.setInt(1, idCompra);
-
-            ResultSet rsCompra = psCompra.executeQuery();
-
-            if (rsCompra.next()) {
-
-                Proveedor proveedor = new Proveedor();
-                proveedor.setIdPersona(rsCompra.getInt("idPersonaProveedor"));
-                proveedor.setNombre(rsCompra.getString("nombreProveedor"));
-                proveedor.setRuc(rsCompra.getString("ruc"));
-                proveedor.setRazonSocial(rsCompra.getString("razonSocial"));
-
-                Empleado empleado = new Empleado();
-                empleado.setIdPersona(rsCompra.getInt("idPersonaEmpleado"));
-                empleado.setNombre(rsCompra.getString("nombreEmpleado"));
-                empleado.setCodigoEmpleado(rsCompra.getString("codigoEmpleado"));
-
-                Compra compra = new Compra();
-                compra.setIdCompra(rsCompra.getInt("idCompra"));
-                compra.setFecha(rsCompra.getDate("fecha"));
-                compra.setTotal(rsCompra.getDouble("total"));
-                compra.setProveedor(proveedor);
-                compra.setEmpleado(empleado);
-
-                PreparedStatement psDetalle = cn.prepareStatement(sqlDetalle);
-                psDetalle.setInt(1, idCompra);
-
-                ResultSet rsDetalle = psDetalle.executeQuery();
-
-                while (rsDetalle.next()) {
-
-                    Producto producto = new Producto();
-                    producto.setIdProducto(rsDetalle.getInt("idProducto"));
-                    producto.setCodigo(rsDetalle.getString("codigo"));
-                    producto.setNombre(rsDetalle.getString("nombre"));
-                    producto.setMarca(rsDetalle.getString("marca"));
-
-                    DetalleCompra detalle = new DetalleCompra();
-                    detalle.setIdDetalleCompra(rsDetalle.getInt("idDetalleCompra"));
-                    detalle.setCantidad(rsDetalle.getInt("cantidad"));
-                    detalle.setPrecioCompra(rsDetalle.getDouble("precioCompra"));
-                    detalle.setProducto(producto);
-
-                    compra.getDetallesCompra().add(detalle);
-                }
-                rsDetalle.close();
-                psDetalle.close();
-
-                rsCompra.close();
-                psCompra.close();
-
-                ConexionBD.cerrar(cn);
-                return compra;
-            }
-
-            ConexionBD.cerrar(cn);
-
-        } catch (SQLException e) {
-            System.out.println("Error buscar compra: " + e.getMessage());
+            compra.getDetallesCompra().add(detalle);
         }
 
-        return null;
+        rs.close();
+        ps.close();
     }
 
-    public boolean eliminar(int idCompra) {
+    private void restaurarStockAntesEliminar(Connection cn, int idCompra) throws SQLException {
+        PreparedStatement ps = cn.prepareStatement(
+            "SELECT idProducto, cantidad FROM DetalleCompra WHERE idCompra = ?"
+        );
 
-        String sqlDetalle = "DELETE FROM DetalleCompra WHERE idCompra = ?";
-        String sqlCompra = "DELETE FROM Compra WHERE idCompra = ?";
+        ps.setInt(1, idCompra);
 
-        Connection cn = null;
+        ResultSet rs = ps.executeQuery();
 
-        try {
-            cn = ConexionBD.conectar();
-            cn.setAutoCommit(false);
+        PreparedStatement psStock = cn.prepareStatement(
+            "UPDATE Producto SET stock = stock - ? WHERE idProducto = ?"
+        );
 
-            PreparedStatement psDetalle = cn.prepareStatement(sqlDetalle);
-            psDetalle.setInt(1, idCompra);
-            psDetalle.executeUpdate();
-
-            PreparedStatement psCompra = cn.prepareStatement(sqlCompra);
-            psCompra.setInt(1, idCompra);
-            psCompra.executeUpdate();
-
-            psDetalle.close();
-            psCompra.close();
-            cn.commit();
-            return true;
-
-        } catch (SQLException e) {
-
-            try {
-                if (cn != null) {
-                    cn.rollback();
-                }
-            } catch (SQLException ex) {
-                System.out.println("Error rollback eliminar compra: " + ex.getMessage());
-            }
-
-            System.out.println("Error eliminar compra: " + e.getMessage());
-            return false;
-
-        } finally {
-            ConexionBD.cerrar(cn);
+        while (rs.next()) {
+            psStock.setInt(1, rs.getInt("cantidad"));
+            psStock.setInt(2, rs.getInt("idProducto"));
+            psStock.executeUpdate();
         }
+
+        rs.close();
+        ps.close();
+        psStock.close();
+    }
+
+    private Compra convertirCompra(ResultSet rs) throws SQLException {
+        Proveedor proveedor = new Proveedor();
+        proveedor.setIdPersona(rs.getInt("idPersonaProveedor"));
+        proveedor.setNombre(rs.getString("nombreProveedor"));
+        proveedor.setRuc(rs.getString("ruc"));
+        proveedor.setRazonSocial(rs.getString("razonSocial"));
+
+        Empleado empleado = new Empleado();
+        empleado.setIdPersona(rs.getInt("idPersonaEmpleado"));
+        empleado.setNombre(rs.getString("nombreEmpleado"));
+        empleado.setCodigoEmpleado(rs.getString("codigoEmpleado"));
+
+        Compra compra = new Compra();
+        compra.setIdCompra(rs.getInt("idCompra"));
+        compra.setFecha(rs.getDate("fecha"));
+        compra.setTotal(rs.getDouble("total"));
+        compra.setProveedor(proveedor);
+        compra.setEmpleado(empleado);
+        compra.setEstado(rs.getString("estado"));
+
+        return compra;
+    }
+
+    private String consultaCompra() {
+        return "SELECT "
+             + "c.idCompra, c.fecha, c.total, c.estado, "
+             + "pProv.idPersona AS idPersonaProveedor, "
+             + "pProv.nombre AS nombreProveedor, "
+             + "pr.ruc, pr.razonSocial, "
+             + "pEmp.idPersona AS idPersonaEmpleado, "
+             + "pEmp.nombre AS nombreEmpleado, "
+             + "e.codigoEmpleado "
+             + "FROM Compra c "
+             + "INNER JOIN Proveedor pr ON c.idProveedor = pr.idProveedor "
+             + "INNER JOIN Persona pProv ON pr.idPersona = pProv.idPersona "
+             + "INNER JOIN Empleado e ON c.idEmpleado = e.idEmpleado "
+             + "INNER JOIN Persona pEmp ON e.idPersona = pEmp.idPersona ";
     }
 
     private int obtenerIdProveedor(Connection cn, int idPersona) throws SQLException {
+        PreparedStatement ps = cn.prepareStatement(
+            "SELECT idProveedor FROM Proveedor WHERE idPersona = ?"
+        );
 
-        String sql = "SELECT idProveedor FROM Proveedor WHERE idPersona = ?";
-
-        PreparedStatement ps = cn.prepareStatement(sql);
         ps.setInt(1, idPersona);
 
         ResultSet rs = ps.executeQuery();
@@ -336,18 +316,19 @@ public class CompraDAO {
             rs.close();
             ps.close();
             return idProveedor;
-
         }
+
         rs.close();
         ps.close();
+
         throw new SQLException("No se encontró el proveedor.");
     }
 
     private int obtenerIdEmpleado(Connection cn, int idPersona) throws SQLException {
+        PreparedStatement ps = cn.prepareStatement(
+            "SELECT idEmpleado FROM Empleado WHERE idPersona = ?"
+        );
 
-        String sql = "SELECT idEmpleado FROM Empleado WHERE idPersona = ?";
-
-        PreparedStatement ps = cn.prepareStatement(sql);
         ps.setInt(1, idPersona);
 
         ResultSet rs = ps.executeQuery();
@@ -358,8 +339,20 @@ public class CompraDAO {
             ps.close();
             return idEmpleado;
         }
+
         rs.close();
         ps.close();
+
         throw new SQLException("No se encontró el empleado.");
+    }
+
+    private void hacerRollback(Connection cn) {
+        try {
+            if (cn != null) {
+                cn.rollback();
+            }
+        } catch (SQLException e) {
+            System.out.println("Error rollback compra: " + e.getMessage());
+        }
     }
 }

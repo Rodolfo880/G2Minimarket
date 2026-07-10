@@ -19,6 +19,7 @@ public class Venta {
     private double subtotal;
     private double igv;
     private double total;
+    private String estado = "ACTIVA";
 
     // Relaciones
     private Cliente cliente;
@@ -120,6 +121,13 @@ public class Venta {
 
     public void setDetallesVenta(ArrayList<DetalleVenta> detallesVenta) {
         this.detallesVenta = detallesVenta;
+    }
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
     }
     
     //metodos

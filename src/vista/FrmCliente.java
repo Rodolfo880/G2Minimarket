@@ -13,6 +13,7 @@ import java.awt.Font;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JInternalFrame;
 import javax.swing.JLabel;
@@ -71,10 +72,14 @@ public class FrmCliente extends JInternalFrame {
     private JButton btnBuscar;
     private JButton btnListar;
     private JButton btnLimpiar;
+    private JButton btnActivar;
+    
+    private JCheckBox chkMostrarInactivos;
 
     private JLabel lblListaClientes;
     private JTable tablaClientes;
     private DefaultTableModel modeloTabla;
+    
     private JScrollPane scroll;
 
     public FrmCliente() {
@@ -201,9 +206,9 @@ public class FrmCliente extends JInternalFrame {
         btnBuscar.setCursor(new Cursor(Cursor.HAND_CURSOR));
         //btnBuscar.setBackground(new Color(241,196,15));
 
-        btnListar = new JButton("Listar");
-        btnListar.setBounds(840,270,90,32);
-        btnListar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        //btnListar = new JButton("Listar");
+        //btnListar.setBounds(840,270,90,32);
+        //btnListar.setCursor(new Cursor(Cursor.HAND_CURSOR));
         //btnListar.setBackground(new Color(155,89,182));
         //btnListar.setForeground(Color.WHITE);
 
@@ -213,13 +218,23 @@ public class FrmCliente extends JInternalFrame {
         //btnLimpiar.setBackground(new Color(149,165,166));
         //btnLimpiar.setForeground(Color.WHITE);
         
+        btnActivar = new JButton("Activar");
+        btnActivar.setBounds(840,270,100,32);
+        btnActivar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        
+        //check inactivos
+        chkMostrarInactivos = new JCheckBox("Mostrar inactivos");
+        chkMostrarInactivos.setBounds(930, 320, 180, 25);
+        chkMostrarInactivos.setBackground(Color.WHITE);
+        
         //iconos de botones
         btnRegistrar.setIcon(Iconos.cargar("/imagenes/registrar.png", 20, 20));
         btnActualizar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
         btnEliminar.setIcon(Iconos.cargar("/imagenes/eliminar.png", 20, 20));
         btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
-        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        //btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
         btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
+        btnActivar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
         
         //Color para botones
         Color boton = new Color(240,240,240);
@@ -227,8 +242,8 @@ public class FrmCliente extends JInternalFrame {
         btnActualizar.setBackground(boton);
         btnEliminar.setBackground(boton);
         btnBuscar.setBackground(boton);
-        btnListar.setBackground(boton);
         btnLimpiar.setBackground(boton);
+        btnActivar.setBackground(boton);
         
         
 
@@ -254,8 +269,11 @@ public class FrmCliente extends JInternalFrame {
         btnActualizar.addActionListener(e -> actualizar());
         btnEliminar.addActionListener(e -> eliminar());
         btnBuscar.addActionListener(e -> buscar());
-        btnListar.addActionListener(e -> listar());
+        //btnListar.addActionListener(e -> listar());
         btnLimpiar.addActionListener(e -> limpiar());
+        btnActivar.addActionListener(e -> activar());
+        chkMostrarInactivos.addActionListener(e -> listar());
+        
         
         
         tablaClientes = new JTable(modeloTabla);
@@ -312,8 +330,10 @@ public class FrmCliente extends JInternalFrame {
         panel.add(btnActualizar);
         panel.add(btnEliminar);
         panel.add(btnBuscar);
-        panel.add(btnListar);
+        //panel.add(btnListar);
         panel.add(btnLimpiar);
+        panel.add(btnActivar);
+        panel.add(chkMostrarInactivos);
 
         panel.add(scroll);
 
@@ -364,14 +384,14 @@ public class FrmCliente extends JInternalFrame {
             }
             
             if (controlador.registrarCliente(cli)) {
-                JOptionPane.showMessageDialog(this, "Cliente registrado correctamente");
+                Mensajes.exito(this, "Cliente registrado correctamente");
                 listar();
                 limpiar();
                 } else {
-                    JOptionPane.showMessageDialog(this, "No se pudo registrar el cliente");
+                    Mensajes.error(this, "No se pudo registrar el cliente");
                 }
             } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error: revise los datos ingresados");
+            Mensajes.error(this, "Error: revise los datos ingresados");
         }
     }
 
@@ -540,10 +560,30 @@ public class FrmCliente extends JInternalFrame {
             }
         }
     }
+    
+    private void activar() {
+        if (txtId.getText().trim().isEmpty()) {
+            Mensajes.advertencia(this, "Primero busque el cliente que desea activar.");
+            return;
+        }
+
+        int idPersona = Integer.parseInt(txtId.getText().trim());
+        if (!Mensajes.confirmar(this, "¿Desea activar este cliente?")) {
+            return;
+        }
+
+        if (controlador.activarCliente(idPersona)) {
+            Mensajes.exito(this, "Cliente activado correctamente.");
+            listar();
+            limpiar();
+        } else {
+            Mensajes.error(this, "No se pudo activar el cliente.");
+        }
+    }
 
     private void buscar() {
         String documento = txtNumeroDocumento.getText().trim();
-    
+
         if (documento.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Ingrese el número de documento");
             txtNumeroDocumento.requestFocus();
@@ -559,7 +599,7 @@ public class FrmCliente extends JInternalFrame {
             txtNombre.setText(cli.getNombre());
             txtApPaterno.setText(cli.getApPaterno());
             txtApMaterno.setText(cli.getApMaterno());
-    
+
             if (cli.getFechaNacimiento() != null) {
                 txtFechaNacimiento.setText(formato.format(cli.getFechaNacimiento()));
             }
@@ -571,16 +611,33 @@ public class FrmCliente extends JInternalFrame {
             txtPuntos.setText(String.valueOf(cli.getPuntosAcumulados()));
 
             txtNumeroDocumento.setEditable(false);
+
             btnRegistrar.setEnabled(false);
             btnActualizar.setEnabled(true);
+            btnEliminar.setEnabled(true);
+
+            if (cli.isEstado()) {
+                btnActivar.setEnabled(false);
             } else {
-                JOptionPane.showMessageDialog(this, "Cliente no encontrado");
+                btnActivar.setEnabled(true);
+            }
+
+        } else {
+            JOptionPane.showMessageDialog(this, "Cliente no encontrado");
         }
     }
 
     private void listar() {
         modeloTabla.setRowCount(0);
-        List<Cliente> lista = controlador.listarClientes();
+        
+        List<Cliente> lista;
+
+        if (chkMostrarInactivos.isSelected()) {
+            lista = controlador.listarTodosLosClientes();
+        } else {
+            lista = controlador.listarClientesActivos();
+        }
+        
         for (Cliente cli : lista) {
             modeloTabla.addRow(new Object[]{
                cli.getIdPersona(),
@@ -607,14 +664,17 @@ public class FrmCliente extends JInternalFrame {
         txtCorreo.setText("");
         txtDireccion.setText("");
         txtPuntos.setText("0");
-        
-   
+
         cboTipoDocumento.setSelectedIndex(0);
         cboSexo.setSelectedIndex(0);
-        txtNumeroDocumento.requestFocus();
-        
+
         txtNumeroDocumento.setEditable(true);
+
         btnRegistrar.setEnabled(true);
-        btnActualizar.setEnabled(true);
+        btnActualizar.setEnabled(false);
+        btnEliminar.setEnabled(false);
+        btnActivar.setEnabled(false);
+
+        txtNumeroDocumento.requestFocus();
     }
 }

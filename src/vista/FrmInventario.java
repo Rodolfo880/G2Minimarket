@@ -51,8 +51,8 @@ public class FrmInventario extends JInternalFrame{
 
     public FrmInventario() {
         iniciarComponentes();
-          cargarProductos();
-          listar();
+        cargarProductos();
+        //listar();
     }
 
     private void iniciarComponentes() {
@@ -174,7 +174,7 @@ public class FrmInventario extends JInternalFrame{
         add(panel);
         }
 
-        private void cargarProductos() {
+    private void cargarProductos() {
         cboProducto.removeAllItems();
         
         cboProducto.addItem("Seleccione");
@@ -263,34 +263,39 @@ public class FrmInventario extends JInternalFrame{
         }
     }
 
+
     private void buscar() {
         Producto pro = obtenerProductoSeleccionado();
 
         if (pro == null) {
-            JOptionPane.showMessageDialog(this, "Seleccione un producto");
+            Mensajes.advertencia(this, "Seleccione un producto.");
             return;
         }
+
         Inventario inv = controlador.buscarPorProducto(pro.getIdProducto());
+
         if (inv == null) {
             txtStockActual.setText(String.valueOf(pro.getStock()));
             txtStockMinimo.setText(String.valueOf(pro.getStockMinimo()));
             cboEstado.setSelectedItem(obtenerEstadoStock(pro));
-            
             txtFechaActualizacion.setText("");
+
+            Mensajes.exito(this, "Inventario encontrado correctamente.");
             return;
         }
+
         txtStockActual.setText(String.valueOf(inv.getStockActual()));
         txtStockMinimo.setText(String.valueOf(inv.getStockMinimo()));
         cboEstado.setSelectedItem(inv.getEstado());
-        
+
         if (inv.getFechaActualizacion() != null) {
             txtFechaActualizacion.setText(
-
-            new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss")
-            .format(inv.getFechaActualizacion())
+                    new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss")
+                        .format(inv.getFechaActualizacion())
             );
-
         }
+
+        Mensajes.exito(this, "Inventario encontrado correctamente.");
     }
 
     private void listar() {

@@ -8,29 +8,35 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 /**
- *
- * @author USUARIO
- */
+*
+* @author mtorrel
+*/
 public class ConexionBD {
-     private static final String URL =
-            "jdbc:sqlserver://DESKTOP-03TFH6I:1433;"
-            + "databaseName=MinimarketDB;"
-            + "encrypt=true;"
-            + "trustServerCertificate=true;";
 
-    private static final String USUARIO = "sa";
-    private static final String PASSWORD = "12345678";
+    private static final String URL =
+            "jdbc:mysql://localhost:3306/MinimarketDB"
+            + "?useSSL=false"
+            + "&serverTimezone=America/Lima"
+            + "&allowPublicKeyRetrieval=true";
+
+    private static final String USUARIO = "root";
+    private static final String PASSWORD = "";
 
     public static Connection conectar() {
         try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
             Connection cn = DriverManager.getConnection(URL, USUARIO, PASSWORD);
-            System.out.println("Conexión exitosa");
+            System.out.println("Conectado");
             return cn;
+        } catch (ClassNotFoundException e) {
+            System.out.println("No se encontró el driver MySQL");
+            return null;
         } catch (SQLException e) {
-            System.out.println("Error de conexión: " + e.getMessage());
+            System.out.println("Error de conexión MySQL: " + e.getMessage());
             return null;
         }
     }
+
     public static void cerrar(Connection cn) {
         try {
             if (cn != null && !cn.isClosed()) {
@@ -41,3 +47,4 @@ public class ConexionBD {
         }
     }
 }
+

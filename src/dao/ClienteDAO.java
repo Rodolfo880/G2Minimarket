@@ -16,20 +16,6 @@ import java.util.List;
  */
 public class ClienteDAO {
     public boolean registrar(Cliente cli) {
-
-        String sqlPersona = """
-            INSERT INTO Persona
-            (tipoDocumento, nroDocumento, nombre, apPaterno, apMaterno,
-             fechaNacimiento, sexo, telefono, correo, direccion, estado)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """;
-
-        String sqlCliente = """
-            INSERT INTO Cliente
-            (idPersona, puntosAcumulados)
-            VALUES (?, ?)
-        """;
-
         Connection cn = null;
 
         try {
@@ -37,29 +23,22 @@ public class ClienteDAO {
             cn.setAutoCommit(false);
 
             PreparedStatement psPersona = cn.prepareStatement(
-                    sqlPersona,
-                    Statement.RETURN_GENERATED_KEYS
+                "INSERT INTO Persona "
+              + "(tipoDocumento, nroDocumento, nombre, apPaterno, apMaterno, "
+              + "fechaNacimiento, sexo, telefono, correo, direccion, estado) "
+              + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                Statement.RETURN_GENERATED_KEYS
             );
 
-            psPersona.setString(1, cli.getTipoDocumento());
-            psPersona.setString(2, cli.getNroDocumento());
-            psPersona.setString(3, cli.getNombre());
-            psPersona.setString(4, cli.getApPaterno());
-            psPersona.setString(5, cli.getApMaterno());
-
-            if (cli.getFechaNacimiento() != null) {
-                psPersona.setDate(6, new java.sql.Date(cli.getFechaNacimiento().getTime()));
-            } else {
-                psPersona.setNull(6, Types.DATE);
-            }
-
-            psPersona.setString(7, cli.getSexo());
-            psPersona.setString(8, cli.getTelefono());
-            psPersona.setString(9, cli.getCorreo());
-            psPersona.setString(10, cli.getDireccion());
+            cargarDatosPersona(psPersona, cli);
             psPersona.setBoolean(11, cli.isEstado());
 
-            psPersona.executeUpdate();
+            int resPersona = psPersona.executeUpdate();
+
+            if (resPersona == 0) {
+                cn.rollback();
+                return false;
+            }
 
             ResultSet rs = psPersona.getGeneratedKeys();
 
@@ -67,30 +46,35 @@ public class ClienteDAO {
 
             if (rs.next()) {
                 idPersona = rs.getInt(1);
+            } else {
+                cn.rollback();
+                return false;
             }
 
-            PreparedStatement psCliente = cn.prepareStatement(sqlCliente);
+            PreparedStatement psCliente = cn.prepareStatement(
+                "INSERT INTO Cliente (idPersona, puntosAcumulados) "
+              + "VALUES (?, ?)"
+            );
+
             psCliente.setInt(1, idPersona);
             psCliente.setInt(2, cli.getPuntosAcumulados());
 
-            psCliente.executeUpdate();
+            int resCliente = psCliente.executeUpdate();
 
             rs.close();
             psPersona.close();
             psCliente.close();
-            cn.commit();
-            return true;
 
-        } catch (SQLException e) {
-
-            try {
-                if (cn != null) {
-                    cn.rollback();
-                }
-            } catch (SQLException ex) {
-                System.out.println("Error rollback: " + ex.getMessage());
+            if (resCliente > 0) {
+                cn.commit();
+                return true;
+            } else {
+                cn.rollback();
+                return false;
             }
 
+        } catch (SQLException e) {
+            hacerRollback(cn);
             System.out.println("Error registrar cliente: " + e.getMessage());
             return false;
 
@@ -100,79 +84,57 @@ public class ClienteDAO {
     }
 
     public boolean actualizar(Cliente cli) {
-
-        String sqlPersona = """
-            UPDATE Persona SET
-                tipoDocumento = ?,
-                nroDocumento = ?,
-                nombre = ?,
-                apPaterno = ?,
-                apMaterno = ?,
-                fechaNacimiento = ?,
-                sexo = ?,
-                telefono = ?,
-                correo = ?,
-                direccion = ?,
-                estado = ?
-            WHERE idPersona = ?
-        """;
-
-        String sqlCliente = """
-            UPDATE Cliente SET
-                puntosAcumulados = ?
-            WHERE idPersona = ?
-        """;
-
         Connection cn = null;
 
         try {
             cn = ConexionBD.conectar();
             cn.setAutoCommit(false);
 
-            PreparedStatement psPersona = cn.prepareStatement(sqlPersona);
+            PreparedStatement psPersona = cn.prepareStatement(
+                "UPDATE Persona SET "
+              + "tipoDocumento = ?, "
+              + "nroDocumento = ?, "
+              + "nombre = ?, "
+              + "apPaterno = ?, "
+              + "apMaterno = ?, "
+              + "fechaNacimiento = ?, "
+              + "sexo = ?, "
+              + "telefono = ?, "
+              + "correo = ?, "
+              + "direccion = ?, "
+              + "estado = ? "
+              + "WHERE idPersona = ?"
+            );
 
-            psPersona.setString(1, cli.getTipoDocumento());
-            psPersona.setString(2, cli.getNroDocumento());
-            psPersona.setString(3, cli.getNombre());
-            psPersona.setString(4, cli.getApPaterno());
-            psPersona.setString(5, cli.getApMaterno());
-
-            if (cli.getFechaNacimiento() != null) {
-                psPersona.setDate(6, new java.sql.Date(cli.getFechaNacimiento().getTime()));
-            } else {
-                psPersona.setNull(6, Types.DATE);
-            }
-
-            psPersona.setString(7, cli.getSexo());
-            psPersona.setString(8, cli.getTelefono());
-            psPersona.setString(9, cli.getCorreo());
-            psPersona.setString(10, cli.getDireccion());
+            cargarDatosPersona(psPersona, cli);
             psPersona.setBoolean(11, cli.isEstado());
             psPersona.setInt(12, cli.getIdPersona());
 
-            psPersona.executeUpdate();
+            int resPersona = psPersona.executeUpdate();
 
-            PreparedStatement psCliente = cn.prepareStatement(sqlCliente);
+            PreparedStatement psCliente = cn.prepareStatement(
+                "UPDATE Cliente SET puntosAcumulados = ? "
+              + "WHERE idPersona = ?"
+            );
+
             psCliente.setInt(1, cli.getPuntosAcumulados());
             psCliente.setInt(2, cli.getIdPersona());
 
-            psCliente.executeUpdate();
+            int resCliente = psCliente.executeUpdate();
 
             psPersona.close();
             psCliente.close();
-            cn.commit();
-            return true;
 
-        } catch (SQLException e) {
-
-            try {
-                if (cn != null) {
-                    cn.rollback();
-                }
-            } catch (SQLException ex) {
-                System.out.println("Error rollback: " + ex.getMessage());
+            if (resPersona > 0 && resCliente > 0) {
+                cn.commit();
+                return true;
+            } else {
+                cn.rollback();
+                return false;
             }
 
+        } catch (SQLException e) {
+            hacerRollback(cn);
             System.out.println("Error actualizar cliente: " + e.getMessage());
             return false;
 
@@ -182,40 +144,41 @@ public class ClienteDAO {
     }
 
     public boolean eliminar(int idPersona) {
-
-        String sqlCliente = "DELETE FROM Cliente WHERE idPersona = ?";
-        String sqlPersona = "DELETE FROM Persona WHERE idPersona = ?";
-
         Connection cn = null;
 
         try {
+            if (tieneVentasAsociadas(idPersona)) {
+                return desactivar(idPersona);
+            }
+
             cn = ConexionBD.conectar();
             cn.setAutoCommit(false);
 
-            PreparedStatement psCliente = cn.prepareStatement(sqlCliente);
+            PreparedStatement psCliente = cn.prepareStatement(
+                "DELETE FROM Cliente WHERE idPersona = ?"
+            );
             psCliente.setInt(1, idPersona);
-            psCliente.executeUpdate();
+            int resCliente = psCliente.executeUpdate();
 
-            PreparedStatement psPersona = cn.prepareStatement(sqlPersona);
+            PreparedStatement psPersona = cn.prepareStatement(
+                "DELETE FROM Persona WHERE idPersona = ?"
+            );
             psPersona.setInt(1, idPersona);
-            
-            psPersona.executeUpdate();
+            int resPersona = psPersona.executeUpdate();
 
             psCliente.close();
             psPersona.close();
-            cn.commit();
-            return true;
 
-        } catch (SQLException e) {
-
-            try {
-                if (cn != null) {
-                    cn.rollback();
-                }
-            } catch (SQLException ex) {
-                System.out.println("Error rollback: " + ex.getMessage());
+            if (resCliente > 0 && resPersona > 0) {
+                cn.commit();
+                return true;
+            } else {
+                cn.rollback();
+                return false;
             }
 
+        } catch (SQLException e) {
+            hacerRollback(cn);
             System.out.println("Error eliminar cliente: " + e.getMessage());
             return false;
 
@@ -223,194 +186,266 @@ public class ClienteDAO {
             ConexionBD.cerrar(cn);
         }
     }
-
-    public Cliente buscarPorDocumento(String nroDocumento) {
-        String sql = """
-            SELECT 
-                p.idPersona,
-                p.tipoDocumento,
-                p.nroDocumento,
-                p.nombre,
-                p.apPaterno,
-                p.apMaterno,
-                p.fechaNacimiento,
-                p.sexo,
-                p.telefono,
-                p.correo,
-                p.direccion,
-                p.estado,
-                c.puntosAcumulados
-            FROM Persona p
-            INNER JOIN Cliente c ON p.idPersona = c.idPersona
-            WHERE p.nroDocumento = ?
-        """;
-
-        try {
-            Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
-
-            ps.setString(1, nroDocumento);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                Cliente cli = new Cliente();
-
-                cli.setIdPersona(rs.getInt("idPersona"));
-                cli.setTipoDocumento(rs.getString("tipoDocumento"));
-                cli.setNroDocumento(rs.getString("nroDocumento"));
-                cli.setNombre(rs.getString("nombre"));
-                cli.setApPaterno(rs.getString("apPaterno"));
-                cli.setApMaterno(rs.getString("apMaterno"));
-                cli.setFechaNacimiento(rs.getDate("fechaNacimiento"));
-                cli.setSexo(rs.getString("sexo"));
-                cli.setTelefono(rs.getString("telefono"));
-                cli.setCorreo(rs.getString("correo"));
-                cli.setDireccion(rs.getString("direccion"));
-                cli.setEstado(rs.getBoolean("estado"));
-                cli.setPuntosAcumulados(rs.getInt("puntosAcumulados"));
-
-                rs.close();
-                ps.close();
-                ConexionBD.cerrar(cn);
-                return cli;
-            }
-        } catch (SQLException e) {
-            System.out.println("Error buscar cliente: " + e.getMessage());
-        }
-        return null;
-    }
-
-    public List<Cliente> listar() {
-        List<Cliente> lista = new ArrayList<>();
-        String sql = """
-            SELECT 
-                p.idPersona,
-                p.tipoDocumento,
-                p.nroDocumento,
-                p.nombre,
-                p.apPaterno,
-                p.apMaterno,
-                p.fechaNacimiento,
-                p.sexo,
-                p.telefono,
-                p.correo,
-                p.direccion,
-                p.estado,
-                c.puntosAcumulados
-            FROM Persona p
-            INNER JOIN Cliente c ON p.idPersona = c.idPersona
-            ORDER BY p.idPersona DESC
-        """;
-
-        try {
-            Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                Cliente cli = new Cliente();
-
-                cli.setIdPersona(rs.getInt("idPersona"));
-                cli.setTipoDocumento(rs.getString("tipoDocumento"));
-                cli.setNroDocumento(rs.getString("nroDocumento"));
-                cli.setNombre(rs.getString("nombre"));
-                cli.setApPaterno(rs.getString("apPaterno"));
-                cli.setApMaterno(rs.getString("apMaterno"));
-                cli.setFechaNacimiento(rs.getDate("fechaNacimiento"));
-                cli.setSexo(rs.getString("sexo"));
-                cli.setTelefono(rs.getString("telefono"));
-                cli.setCorreo(rs.getString("correo"));
-                cli.setDireccion(rs.getString("direccion"));
-                cli.setEstado(rs.getBoolean("estado"));
-                cli.setPuntosAcumulados(rs.getInt("puntosAcumulados"));
-
-                lista.add(cli);
-            }
-            rs.close();
-            ps.close();
-            ConexionBD.cerrar(cn);
-        } catch (SQLException e) {
-            System.out.println("Error listar clientes: " + e.getMessage());
-        }
-        return lista;
-    }
-
-    public boolean existeDocumento(String nroDocumento) {
-        String sql = "SELECT COUNT(*) FROM Persona WHERE nroDocumento = ?";
-
-        try {
-            Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
-
-            ps.setString(1, nroDocumento);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                boolean existe = rs.getInt(1) > 0;
-
-                rs.close();
-                ps.close();
-                ConexionBD.cerrar(cn);
-                                
-                return existe;
-            }
-        } catch (SQLException e) {
-            System.out.println("Error verificar documento cliente: " + e.getMessage());
-        }
-        return false;
-    }
     
-    public boolean tieneVentasAsociadas(int idPersona) {
-
-        String sql = "SELECT COUNT(*) FROM Venta WHERE idCliente = ?";
-
+    public boolean activar(int idPersona) {
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
-    
+
+            PreparedStatement ps = cn.prepareStatement(
+                "UPDATE Persona SET estado = 1 WHERE idPersona = ?"
+            );
+
             ps.setInt(1, idPersona);
 
+            int res = ps.executeUpdate();
+
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+            return res > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Error activar cliente: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean tieneVentasAsociadas(int idPersona) {
+        try {
+            Connection cn = ConexionBD.conectar();
+
+            PreparedStatement ps = cn.prepareStatement(
+                "SELECT COUNT(*) "
+              + "FROM Venta v "
+              + "INNER JOIN Cliente c ON v.idCliente = c.idCliente "
+              + "WHERE c.idPersona = ?"
+            );
+
+            ps.setInt(1, idPersona);
+    
             ResultSet rs = ps.executeQuery();
 
-            if (rs.next()) {
-                boolean tieneVentas = rs.getInt(1) > 0;
+                boolean tieneVentas = false;
+
+                if (rs.next()) {
+                    tieneVentas = rs.getInt(1) > 0;
+                }
 
                 rs.close();
                 ps.close();
                 ConexionBD.cerrar(cn);
-    
+
                 return tieneVentas;
-            }
-
-            rs.close();
-            ps.close();
-            ConexionBD.cerrar(cn);
-
         } catch (SQLException e) {
             System.out.println("Error verificar ventas del cliente: " + e.getMessage());
+            return true;
         }
-    
-        return false;
     }
     
     public boolean desactivar(int idPersona) {
-        String sql = "UPDATE Persona SET estado = 0 WHERE idPersona = ?";
-
         try {
             Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
+
+            PreparedStatement ps = cn.prepareStatement(
+                "UPDATE Persona SET estado = 0 WHERE idPersona = ?"
+            );
 
             ps.setInt(1, idPersona);
-            ps.executeUpdate();
+
+            int res = ps.executeUpdate();
 
             ps.close();
             ConexionBD.cerrar(cn);
-    
-            return true;
+
+            return res > 0;
 
         } catch (SQLException e) {
             System.out.println("Error desactivar cliente: " + e.getMessage());
             return false;
+        }
+    }
+    
+    public Cliente buscarPorDocumento(String nroDocumento) {
+        Cliente cli = null;
+
+        try {
+            Connection cn = ConexionBD.conectar();
+
+            PreparedStatement ps = cn.prepareStatement(
+                "SELECT "
+              + "p.idPersona, p.tipoDocumento, p.nroDocumento, p.nombre, "
+              + "p.apPaterno, p.apMaterno, p.fechaNacimiento, p.sexo, "
+              + "p.telefono, p.correo, p.direccion, p.estado, "
+              + "c.puntosAcumulados "
+              + "FROM Persona p "
+              + "INNER JOIN Cliente c ON p.idPersona = c.idPersona "
+              + "WHERE p.nroDocumento = ?"
+            );
+
+            ps.setString(1, nroDocumento);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                cli = convertirCliente(rs);
+            }
+
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+        } catch (SQLException e) {
+            System.out.println("Error buscar cliente: " + e.getMessage());
+        }
+
+        return cli;
+    }
+
+    public List<Cliente> listar() {
+        List<Cliente> lista = new ArrayList<>();
+
+        try {
+            Connection cn = ConexionBD.conectar();
+
+            PreparedStatement ps = cn.prepareStatement(
+                "SELECT "
+              + "p.idPersona, p.tipoDocumento, p.nroDocumento, p.nombre, "
+              + "p.apPaterno, p.apMaterno, p.fechaNacimiento, p.sexo, "
+              + "p.telefono, p.correo, p.direccion, p.estado, "
+              + "c.puntosAcumulados "
+              + "FROM Persona p "
+              + "INNER JOIN Cliente c ON p.idPersona = c.idPersona "
+              + "ORDER BY p.idPersona DESC"
+            );
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                lista.add(convertirCliente(rs));
+            }
+
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+        } catch (SQLException e) {
+            System.out.println("Error listar clientes: " + e.getMessage());
+        }
+
+        return lista;
+    }
+    
+    public List<Cliente> listarActivos() {
+        List<Cliente> lista = new ArrayList<>();
+
+        try {
+            Connection cn = ConexionBD.conectar();
+
+            PreparedStatement ps = cn.prepareStatement(
+                "SELECT "
+              + "p.idPersona, p.tipoDocumento, p.nroDocumento, p.nombre, "
+              + "p.apPaterno, p.apMaterno, p.fechaNacimiento, p.sexo, "
+              + "p.telefono, p.correo, p.direccion, p.estado, "
+              + "c.puntosAcumulados "
+              + "FROM Persona p "
+              + "INNER JOIN Cliente c ON p.idPersona = c.idPersona "
+              + "WHERE p.estado = 1 "
+              + "ORDER BY p.idPersona DESC"
+            );
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                lista.add(convertirCliente(rs));
+            }
+
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+        } catch (SQLException e) {
+            System.out.println("Error listar clientes activos: " + e.getMessage());
+        }
+
+        return lista;
+    }
+
+    public boolean existeDocumento(String nroDocumento) {
+        try {
+            Connection cn = ConexionBD.conectar();
+
+            PreparedStatement ps = cn.prepareStatement(
+                "SELECT COUNT(*) FROM Persona WHERE nroDocumento = ?"
+            );
+
+            ps.setString(1, nroDocumento);
+
+            ResultSet rs = ps.executeQuery();
+
+            boolean existe = false;
+
+            if (rs.next()) {
+                existe = rs.getInt(1) > 0;
+            }
+
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+            return existe;
+
+        } catch (SQLException e) {
+            System.out.println("Error verificar documento cliente: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private void cargarDatosPersona(PreparedStatement ps, Cliente cli) throws SQLException {
+        ps.setString(1, cli.getTipoDocumento());
+        ps.setString(2, cli.getNroDocumento());
+        ps.setString(3, cli.getNombre());
+        ps.setString(4, cli.getApPaterno());
+        ps.setString(5, cli.getApMaterno());
+
+        if (cli.getFechaNacimiento() != null) {
+            ps.setDate(6, new java.sql.Date(cli.getFechaNacimiento().getTime()));
+        } else {
+            ps.setNull(6, Types.DATE);
+        }
+
+        ps.setString(7, cli.getSexo());
+        ps.setString(8, cli.getTelefono());
+        ps.setString(9, cli.getCorreo());
+        ps.setString(10, cli.getDireccion());
+    }
+
+    private Cliente convertirCliente(ResultSet rs) throws SQLException {
+        Cliente cli = new Cliente();
+
+        cli.setIdPersona(rs.getInt("idPersona"));
+        cli.setTipoDocumento(rs.getString("tipoDocumento"));
+        cli.setNroDocumento(rs.getString("nroDocumento"));
+        cli.setNombre(rs.getString("nombre"));
+        cli.setApPaterno(rs.getString("apPaterno"));
+        cli.setApMaterno(rs.getString("apMaterno"));
+        cli.setFechaNacimiento(rs.getDate("fechaNacimiento"));
+        cli.setSexo(rs.getString("sexo"));
+        cli.setTelefono(rs.getString("telefono"));
+        cli.setCorreo(rs.getString("correo"));
+        cli.setDireccion(rs.getString("direccion"));
+        cli.setEstado(rs.getBoolean("estado"));
+        cli.setPuntosAcumulados(rs.getInt("puntosAcumulados"));
+
+        return cli;
+    }
+
+    private void hacerRollback(Connection cn) {
+        try {
+            if (cn != null) {
+                cn.rollback();
+            }
+        } catch (SQLException e) {
+            System.out.println("Error rollback cliente: " + e.getMessage());
         }
     }
 }

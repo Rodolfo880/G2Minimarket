@@ -41,11 +41,23 @@ public class ControladorProducto {
         return productoDAO.buscarPorCodigo(codigo);
     }
 
-    public List<Producto> listarProductos() {
-        return productoDAO.listar();
-    }
-
     public boolean existeCodigo(String codigo) {
         return productoDAO.existeCodigo(codigo);
+    }
+    
+    public List<Producto> listarProductos() {
+        return productoDAO.listarActivos();
+    }
+    
+    public boolean activarProducto(int idProducto) {
+        return productoDAO.activar(idProducto);
+    }
+
+    public List<Producto> listarProductosActivos() {
+        return productoDAO.listarActivos();
+    }
+
+    public List<Producto> listarTodosLosProductos() {
+        return productoDAO.listar();
     }
 }

@@ -80,10 +80,6 @@ public class ControladorCategoria {
         return categoriaDAO.listar();
     }
 
-    public List<Categoria> listarCategoriasActivas() {
-        return categoriaDAO.listarActivas();
-    }
-
     public boolean existeNombre(String nombre) {
 
         if (nombre == null || nombre.trim().isEmpty()) {
@@ -91,5 +87,17 @@ public class ControladorCategoria {
         }
 
         return categoriaDAO.existeNombre(nombre.trim());
+    }
+    
+    public boolean activarCategoria(int idCategoria){
+        return categoriaDAO.activar(idCategoria);
+    }
+    
+    public List<Categoria> listarCategoriasActivas() {
+        return categoriaDAO.listarActivos();
+    }
+
+    public List<Categoria> listarTodasLasCategorias(){
+        return categoriaDAO.listar();
     }
 }

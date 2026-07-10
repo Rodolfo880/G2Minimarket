@@ -46,15 +46,27 @@ public class ControladorEmpleado {
         return empleadoDAO.buscarPorDocumento(nroDocumento);
     }
 
-    public List<Empleado> listarEmpleados() {
-        return empleadoDAO.listar();
-    }
-
     public boolean existeDocumento(String nroDocumento) {
         return empleadoDAO.existeDocumento(nroDocumento);
     }
 
     public boolean existeCodigo(String codigoEmpleado) {
         return empleadoDAO.existeCodigo(codigoEmpleado);
+    }
+    
+    public boolean activarEmpleado(int idPersona){
+        return empleadoDAO.activar(idPersona);
+    }
+
+    public List<Empleado> listarEmpleadosActivos(){
+        return empleadoDAO.listarActivos();
+    }
+
+    public List<Empleado> listarTodosLosEmpleados(){
+        return empleadoDAO.listar();
+    }
+    
+    public List<Empleado> listarEmpleados() {
+        return empleadoDAO.listarActivos();
     }
 }

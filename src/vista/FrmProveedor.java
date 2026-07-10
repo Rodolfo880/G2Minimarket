@@ -12,6 +12,7 @@ import java.awt.Font;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JInternalFrame;
 import javax.swing.JLabel;
@@ -23,6 +24,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 import modelo.Proveedor;
+import util.FormularioUtil;
 import util.Iconos;
 import util.Mensajes;
 
@@ -46,8 +48,10 @@ public class FrmProveedor extends JInternalFrame {
 
     private JComboBox<String> cboTipoDocumento, cboSexo;
 
-    private JButton btnRegistrar, btnActualizar, btnEliminar, btnBuscar, btnListar, btnLimpiar;
+    private JButton btnRegistrar, btnActualizar, btnEliminar, btnBuscar, btnListar, btnLimpiar, btnActivar;
 
+    private JCheckBox chkMostrarInactivos;
+    
     private JTable tablaProveedor;
     private DefaultTableModel modeloTabla;
     private JScrollPane scroll;
@@ -160,17 +164,26 @@ public class FrmProveedor extends JInternalFrame {
         btnBuscar = new JButton("Buscar");
         btnBuscar.setBounds(590, 320, 125, 35);
 
-        btnListar = new JButton("Listar");
-        btnListar.setBounds(730, 320, 125, 35);
+        //btnListar = new JButton("Listar");
+        //btnListar.setBounds(730, 320, 125, 35);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(870, 320, 125, 35);
+        btnLimpiar.setBounds(730, 320, 125, 35);
+        
+        btnActivar = new JButton("Activar");
+        btnActivar.setBounds(870, 320, 125, 35);
+        FormularioUtil.configurarBoton(btnActivar);
+        
+        //check
+        chkMostrarInactivos = new JCheckBox("Mostrar inactivos");
+        chkMostrarInactivos.setBounds(940, 390, 170, 25);
+        chkMostrarInactivos.setBackground(Color.WHITE);
 
         btnRegistrar.setIcon(Iconos.cargar("/imagenes/registrar.png", 20, 20));
         btnActualizar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
         btnEliminar.setIcon(Iconos.cargar("/imagenes/eliminar.png", 20, 20));
         btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
-        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        //btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
         btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
 
         lblLista = new JLabel("LISTADO DE PROVEEDORES");
@@ -203,8 +216,10 @@ public class FrmProveedor extends JInternalFrame {
         btnActualizar.addActionListener(e -> actualizar());
         btnEliminar.addActionListener(e -> eliminar());
         btnBuscar.addActionListener(e -> buscar());
-        btnListar.addActionListener(e -> listar());
+        //btnListar.addActionListener(e -> listar());
         btnLimpiar.addActionListener(e -> limpiar());
+        btnActivar.addActionListener(e -> activar());
+        chkMostrarInactivos.addActionListener(e -> listar());
 
         panel.add(lblTitulo);
         panel.add(lblId);
@@ -238,8 +253,10 @@ public class FrmProveedor extends JInternalFrame {
         panel.add(btnActualizar);
         panel.add(btnEliminar);
         panel.add(btnBuscar);
-        panel.add(btnListar);
+        //panel.add(btnListar);
         panel.add(btnLimpiar);
+        panel.add(btnActivar);
+        panel.add(chkMostrarInactivos);
 
         panel.add(lblLista);
         panel.add(scroll);
@@ -467,6 +484,27 @@ public class FrmProveedor extends JInternalFrame {
                     "No se pudo eliminar el proveedor. Puede tener compras asociadas o información relacionada.");
         }
     }
+    
+    private void activar() {
+        if (txtId.getText().trim().isEmpty()) {
+            Mensajes.advertencia(this,"Primero busque el proveedor.");
+            return;
+        }
+
+        int idPersona = Integer.parseInt(txtId.getText());
+        if (!Mensajes.confirmar(this,"¿Desea activar este proveedor?")) {
+            return;
+        }
+
+        if (controlador.activarProveedor(idPersona)) {
+            Mensajes.exito(this,"Proveedor activado correctamente.");
+
+            listar();
+            limpiar();
+        } else {
+            Mensajes.error(this,"No se pudo activar.");
+        }
+    }
 
     private void buscar() {
         String documento = txtDocumento.getText().trim();
@@ -500,8 +538,18 @@ public class FrmProveedor extends JInternalFrame {
 
             txtDocumento.setEditable(false);
             txtRuc.setEditable(false);
+
             btnRegistrar.setEnabled(false);
             btnActualizar.setEnabled(true);
+            btnEliminar.setEnabled(true);
+
+            if (pro.isEstado()) {
+                btnActivar.setEnabled(false);
+            } else {
+                btnActivar.setEnabled(true);
+            }
+
+            Mensajes.exito(this, "Proveedor encontrado correctamente.");
 
         } else {
             Mensajes.error(this, "No existe un proveedor con el DNI ingresado.");
@@ -511,8 +559,13 @@ public class FrmProveedor extends JInternalFrame {
     private void listar() {
         modeloTabla.setRowCount(0);
 
-        List<Proveedor> lista = controlador.listarProveedores();
-
+        List<Proveedor> lista;
+        if (chkMostrarInactivos.isSelected()) {
+            lista = controlador.listarTodosLosProveedores();
+        } else {
+            lista = controlador.listarProveedoresActivos();
+        }
+        
         for (Proveedor pro : lista) {
             modeloTabla.addRow(new Object[]{
                 pro.getIdPersona(),
@@ -525,7 +578,7 @@ public class FrmProveedor extends JInternalFrame {
             });
         }
     }
-
+    
     private void limpiar() {
         txtId.setText("");
         txtDocumento.setText("");
@@ -544,9 +597,12 @@ public class FrmProveedor extends JInternalFrame {
 
         txtDocumento.setEditable(true);
         txtRuc.setEditable(true);
-        btnRegistrar.setEnabled(true);
-        btnActualizar.setEnabled(true);
 
-        txtRuc.requestFocus();
+        btnRegistrar.setEnabled(true);
+        btnActualizar.setEnabled(false);
+        btnEliminar.setEnabled(false);
+        btnActivar.setEnabled(false);
+
+        txtDocumento.requestFocus();
     }
 }

@@ -11,10 +11,10 @@ import java.awt.Font;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JInternalFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -45,12 +45,14 @@ public class FrmEmpleado extends JInternalFrame{
     private JComboBox<String> cboTipoDoc, cboSexo;
 
     private JButton btnRegistrar, btnActualizar, btnEliminar, btnBuscar;
-    private JButton btnListar, btnLimpiar;
+    private JButton btnListar, btnLimpiar, btnActivar;
 
     private JLabel lblListaEmpleados;
     private JTable tablaEmpleado;
     private DefaultTableModel modeloTabla;
     private JScrollPane scrollTabla;
+    
+    private JCheckBox chkMostrarInactivos;
 
     public FrmEmpleado() {
         iniciarComponentes();
@@ -170,23 +172,32 @@ public class FrmEmpleado extends JInternalFrame{
         btnBuscar = new JButton("Buscar");
         btnBuscar.setBounds(590, 350, 125, 35);
 
-        btnListar = new JButton("Listar");
-        btnListar.setBounds(730, 350, 125, 35);
+        //btnListar = new JButton("Listar");
+        //btnListar.setBounds(730, 350, 125, 35);
 
         btnLimpiar = new JButton("Limpiar");
-        btnLimpiar.setBounds(870, 350, 125, 35);
+        btnLimpiar.setBounds(730, 350, 125, 35);
+        
+        btnActivar = new JButton("Activar");
+        btnActivar.setBounds(870, 350, 125, 35);
         
         //icono de botones
         btnRegistrar.setIcon(Iconos.cargar("/imagenes/registrar.png", 20, 20));
         btnActualizar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
         btnEliminar.setIcon(Iconos.cargar("/imagenes/eliminar.png", 20, 20));
         btnBuscar.setIcon(Iconos.cargar("/imagenes/buscar.png", 20, 20));
-        btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
+        //btnListar.setIcon(Iconos.cargar("/imagenes/listar.png", 20, 20));
         btnLimpiar.setIcon(Iconos.cargar("/imagenes/limpiar.png", 20, 20));
+        btnActivar.setIcon(Iconos.cargar("/imagenes/actualizar.png", 20, 20));
 
         lblListaEmpleados = new JLabel("LISTADO DE EMPLEADOS");
         lblListaEmpleados.setFont(new Font("Arial", Font.BOLD, 14));
         lblListaEmpleados.setBounds(90, 390, 250, 25);
+        
+        //para ver inac
+        chkMostrarInactivos = new JCheckBox("Mostrar inactivos");
+        chkMostrarInactivos.setBounds(950,390,170,25);
+        chkMostrarInactivos.setBackground(Color.WHITE);
         
         
         modeloTabla = new DefaultTableModel();
@@ -197,6 +208,7 @@ public class FrmEmpleado extends JInternalFrame{
         modeloTabla.addColumn("Teléfono");
         modeloTabla.addColumn("Cargo");
         modeloTabla.addColumn("Sueldo");
+        modeloTabla.addColumn("Estado");
 
         tablaEmpleado = new JTable(modeloTabla);
         scrollTabla = new JScrollPane(tablaEmpleado);
@@ -208,8 +220,10 @@ public class FrmEmpleado extends JInternalFrame{
         btnActualizar.addActionListener(e -> actualizar());
         btnEliminar.addActionListener(e -> eliminar());
         btnBuscar.addActionListener(e -> buscar());
-        btnListar.addActionListener(e -> listar());
+        //btnListar.addActionListener(e -> listar());
         btnLimpiar.addActionListener(e -> limpiar());
+        btnActivar.addActionListener(e -> activar());
+        chkMostrarInactivos.addActionListener(e -> listar());
 
         panel.add(lblTitulo);
         panel.add(lblId);
@@ -247,8 +261,10 @@ public class FrmEmpleado extends JInternalFrame{
         panel.add(btnActualizar);
         panel.add(btnEliminar);
         panel.add(btnBuscar);
-        panel.add(btnListar);
+        //panel.add(btnListar);
         panel.add(btnLimpiar);
+        panel.add(btnActivar);
+        panel.add(chkMostrarInactivos);
         panel.add(scrollTabla);
 
         panel.add(lblListaEmpleados);
@@ -269,42 +285,42 @@ public class FrmEmpleado extends JInternalFrame{
             }
             
             if (controlador.registrarEmpleado(emp)) {
-                JOptionPane.showMessageDialog(this, "Empleado registrado correctamente");
+                Mensajes.exito(this, "Empleado registrado correctamente");
                 listar();
                 limpiar(); 
             } else {
-                JOptionPane.showMessageDialog(this, "No se pudo registrar el empleado");
+                Mensajes.error(this, "No se pudo registrar el empleado");
             }
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error: revise los datos ingresados");
+            Mensajes.error(this, "Error: revise los datos ingresados");
         }
     }
     
     private void actualizar() {
         try {
-            if (!validarCampos()) {
+            if (txtId.getText().trim().isEmpty()) {
+                Mensajes.advertencia(this, "Primero busque un empleado para actualizar.");
                 return;
             }
-            
-            if (txtId.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Busque primero un empleado");
+
+            if (!validarCampos()) {
                 return;
             }
 
             Empleado emp = leerDatos();
-            emp.setIdPersona(Integer.parseInt(txtId.getText()));
+            emp.setIdPersona(Integer.parseInt(txtId.getText().trim()));
 
             if (controlador.actualizarEmpleado(emp)) {
-                JOptionPane.showMessageDialog(this, "Empleado actualizado correctamente");
+                Mensajes.exito(this, "Empleado actualizado correctamente.");
                 listar();
                 limpiar();
             } else {
-                JOptionPane.showMessageDialog(this, "No se pudo actualizar");
+                Mensajes.error(this, "No se pudo actualizar el empleado.");
             }
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error: revise los datos ingresados");
+            Mensajes.error(this, "Error: revise los datos ingresados.");
         }
     }
 
@@ -484,7 +500,7 @@ public class FrmEmpleado extends JInternalFrame{
         String documento = txtDocumento.getText().trim();
 
         if (documento.isEmpty()) {
-             Mensajes.advertencia(this, "Ingrese el número de documento");
+            Mensajes.advertencia(this, "Ingrese el número de documento.");
             return;
         }
 
@@ -514,20 +530,51 @@ public class FrmEmpleado extends JInternalFrame{
 
             txtCargo.setText(emp.getCargo());
             txtSueldo.setText(String.valueOf(emp.getSueldo()));
-            //////
+
             txtDocumento.setEditable(false);
+            txtCodigoEmpleado.setEditable(false);
+
             btnRegistrar.setEnabled(false);
             btnActualizar.setEnabled(true);
+            btnEliminar.setEnabled(true);
+            btnActivar.setEnabled(true);
 
         } else {
-            JOptionPane.showMessageDialog(this, "Empleado no encontrado");
+            Mensajes.advertencia(this, "Empleado no encontrado.");
+        }
+    }
+    
+    private void activar() {
+        if (txtId.getText().trim().isEmpty()) {
+            Mensajes.advertencia(this, "Primero busque el empleado que desea activar.");
+            return;
+        }
+
+        int idPersona = Integer.parseInt(txtId.getText().trim());
+
+        if (!Mensajes.confirmar(this, "¿Desea activar este empleado?")) {
+            return;
+        }
+
+        if (controlador.activarEmpleado(idPersona)) {
+            Mensajes.exito(this, "Empleado activado correctamente.");
+            listar();
+            limpiar();
+        } else {
+            Mensajes.error(this, "No se pudo activar el empleado.");
         }
     }
 
     private void listar() {
         modeloTabla.setRowCount(0);
 
-        List<Empleado> lista = controlador.listarEmpleados();
+        //mostrar todos o solo activos
+        List<Empleado> lista;
+        if (chkMostrarInactivos.isSelected()) {
+            lista = controlador.listarTodosLosEmpleados();
+        } else {
+            lista = controlador.listarEmpleadosActivos();
+        }
 
         for (Empleado emp : lista) {
             modeloTabla.addRow(new Object[]{
@@ -537,7 +584,8 @@ public class FrmEmpleado extends JInternalFrame{
                 emp.getNombre()+ " " + emp.getApPaterno() + " " + emp.getApMaterno(),
                 emp.getTelefono(),
                 emp.getCargo(),
-                emp.getSueldo()
+                emp.getSueldo(),
+                emp.isEstado() ? "Activo" : "Inactivo"
             });
         }
     }
@@ -567,7 +615,6 @@ public class FrmEmpleado extends JInternalFrame{
         emp.setCargo(txtCargo.getText().trim());
         emp.setSueldo(Double.parseDouble(txtSueldo.getText().trim()));
         emp.setJefe(null);
-
         return emp;
     }
 
@@ -585,12 +632,18 @@ public class FrmEmpleado extends JInternalFrame{
         txtFechaIngreso.setText("");
         txtCargo.setText("");
         txtSueldo.setText("");
+
         cboTipoDoc.setSelectedIndex(0);
         cboSexo.setSelectedIndex(0);
-        txtDocumento.requestFocus();
-        ///
+
         txtDocumento.setEditable(true);
+        txtCodigoEmpleado.setEditable(true);
+
         btnRegistrar.setEnabled(true);
-        btnActualizar.setEnabled(true);
+        btnActualizar.setEnabled(false);
+        btnEliminar.setEnabled(false);
+        btnActivar.setEnabled(false);
+
+        txtDocumento.requestFocus();
     }
 }

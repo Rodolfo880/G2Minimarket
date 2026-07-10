@@ -5,37 +5,47 @@
 package controlador;
 
 import dao.ReporteDAO;
+import java.sql.Date;
 import java.util.List;
-import modelo.Reporte;
+import modelo.Compra;
+import modelo.Producto;
+import modelo.Venta;
 
 /**
  *
  * @author USUARIO
  */
 public class ControladorReporte {
+
     private ReporteDAO reporteDAO;
 
     public ControladorReporte() {
         reporteDAO = new ReporteDAO();
     }
 
-    public boolean registrarReporte(Reporte reporte) {
-        return reporteDAO.registrar(reporte);
+    // REPORTES
+    public List<Venta> reporteVentas(Date fechaInicio, Date fechaFin) {
+        return reporteDAO.reporteVentas(fechaInicio, fechaFin);
     }
 
-    public boolean actualizarReporte(Reporte reporte) {
-        return reporteDAO.actualizar(reporte);
+    public List<Compra> reporteCompras(Date fechaInicio, Date fechaFin) {
+        return reporteDAO.reporteCompras(fechaInicio, fechaFin);
     }
 
-    public boolean eliminarReporte(int idReporte) {
-        return reporteDAO.eliminar(idReporte);
+    public List<Producto> reporteInventario() {
+        return reporteDAO.reporteInventario();
     }
 
-    public Reporte buscarReporte(int idReporte) {
-        return reporteDAO.buscarPorId(idReporte);
+    // TOTALES
+    public double totalVentas(Date fechaInicio, Date fechaFin) {
+        return reporteDAO.totalVentas(fechaInicio, fechaFin);
     }
 
-    public List<Reporte> listarReportes() {
-        return reporteDAO.listar();
+    public double gananciaVentas(Date fechaInicio, Date fechaFin) {
+        return reporteDAO.gananciaVentas(fechaInicio, fechaFin);
+    }
+    
+    public double totalCompras(Date fechaInicio, Date fechaFin) {
+        return reporteDAO.totalCompras(fechaInicio, fechaFin);
     }
 }

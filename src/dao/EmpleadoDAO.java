@@ -15,379 +15,602 @@ import modelo.Empleado;
  */
 public class EmpleadoDAO {
     public boolean registrar(Empleado emp) {
-        String sqlPersona = """
-            INSERT INTO Persona
-            (tipoDocumento, nroDocumento, nombre, apPaterno, apMaterno,
-             fechaNacimiento, sexo, telefono, correo, direccion, estado)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """;
 
-        String sqlEmpleado = """
-            INSERT INTO Empleado
-            (idPersona, codigoEmpleado, fechaIngreso, cargo, sueldo, idJefe)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """;
-
-        Connection cn = null;
-
+        Connection con = null;
         try {
-            cn = ConexionBD.conectar();
-            cn.setAutoCommit(false);
+            con = ConexionBD.conectar();
+            con.setAutoCommit(false);
 
-            PreparedStatement psPersona = cn.prepareStatement(
-                    sqlPersona,
-                    Statement.RETURN_GENERATED_KEYS
+            PreparedStatement sqlPersona = con.prepareStatement(
+                "INSERT INTO Persona "
+              + "(tipoDocumento, nroDocumento, nombre, apPaterno, apMaterno, "
+              + "fechaNacimiento, sexo, telefono, correo, direccion, estado) "
+              + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                Statement.RETURN_GENERATED_KEYS
             );
 
-            psPersona.setString(1, emp.getTipoDocumento());
-            psPersona.setString(2, emp.getNroDocumento());
-            psPersona.setString(3, emp.getNombre());
-            psPersona.setString(4, emp.getApPaterno());
-            psPersona.setString(5, emp.getApMaterno());
+            sqlPersona.setString(1, emp.getTipoDocumento());
+            sqlPersona.setString(2, emp.getNroDocumento());
+            sqlPersona.setString(3, emp.getNombre());
+            sqlPersona.setString(4, emp.getApPaterno());
+            sqlPersona.setString(5, emp.getApMaterno());
 
             if (emp.getFechaNacimiento() != null) {
-                psPersona.setDate(6, new java.sql.Date(emp.getFechaNacimiento().getTime()));
+                sqlPersona.setDate(6, new java.sql.Date(emp.getFechaNacimiento().getTime()));
             } else {
-                psPersona.setNull(6, Types.DATE);
+                sqlPersona.setNull(6, Types.DATE);
             }
 
-            psPersona.setString(7, emp.getSexo());
-            psPersona.setString(8, emp.getTelefono());
-            psPersona.setString(9, emp.getCorreo());
-            psPersona.setString(10, emp.getDireccion());
-            psPersona.setBoolean(11, emp.isEstado());
+            sqlPersona.setString(7, emp.getSexo());
+            sqlPersona.setString(8, emp.getTelefono());
+            sqlPersona.setString(9, emp.getCorreo());
+            sqlPersona.setString(10, emp.getDireccion());
+            sqlPersona.setBoolean(11, emp.isEstado());
 
-            psPersona.executeUpdate();
+            int resPersona = sqlPersona.executeUpdate();
 
-            ResultSet rs = psPersona.getGeneratedKeys();
+            if (resPersona == 0) {
+                con.rollback();
+                return false;
+            }
+
+            ResultSet rs = sqlPersona.getGeneratedKeys();
 
             int idPersona = 0;
 
             if (rs.next()) {
                 idPersona = rs.getInt(1);
+            } else {
+                con.rollback();
+                return false;
             }
 
-            PreparedStatement psEmpleado = cn.prepareStatement(sqlEmpleado);
+            PreparedStatement sqlEmpleado = con.prepareStatement(
+                "INSERT INTO Empleado "
+              + "(idPersona, codigoEmpleado, fechaIngreso, cargo, sueldo, idJefe) "
+              + "VALUES (?, ?, ?, ?, ?, ?)"
+            );
 
-            psEmpleado.setInt(1, idPersona);
-            psEmpleado.setString(2, emp.getCodigoEmpleado());
+            sqlEmpleado.setInt(1, idPersona);
+            sqlEmpleado.setString(2, emp.getCodigoEmpleado());
 
             if (emp.getFechaIngreso() != null) {
-                psEmpleado.setDate(3, new java.sql.Date(emp.getFechaIngreso().getTime()));
+                sqlEmpleado.setDate(3, new java.sql.Date(emp.getFechaIngreso().getTime()));
             } else {
-                psEmpleado.setNull(3, Types.DATE);
+                sqlEmpleado.setNull(3, Types.DATE);
             }
 
-            psEmpleado.setString(4, emp.getCargo());
-            psEmpleado.setDouble(5, emp.getSueldo());
+            sqlEmpleado.setString(4, emp.getCargo());
+            sqlEmpleado.setDouble(5, emp.getSueldo());
 
             if (emp.getJefe() != null) {
-                psEmpleado.setInt(6, emp.getJefe().getIdPersona());
+                sqlEmpleado.setInt(6, emp.getJefe().getIdPersona());
             } else {
-                psEmpleado.setNull(6, Types.INTEGER);
+                sqlEmpleado.setNull(6, Types.INTEGER);
             }
 
-            psEmpleado.executeUpdate();
+            int resEmpleado = sqlEmpleado.executeUpdate();
 
-            cn.commit();
-            return true;
+            rs.close();
+            sqlPersona.close();
+            sqlEmpleado.close();
+
+            if (resEmpleado > 0) {
+                con.commit();
+                return true;
+            } else {
+                con.rollback();
+                return false;
+            }
 
         } catch (SQLException e) {
 
             try {
-                if (cn != null) {
-                    cn.rollback();
+                if (con != null) {
+                    con.rollback();
                 }
             } catch (SQLException ex) {
-                System.out.println("Error rollback: " + ex.getMessage());
+                System.out.println("Error rollback empleado: " + ex.getMessage());
             }
 
             System.out.println("Error registrar empleado: " + e.getMessage());
             return false;
 
         } finally {
-            ConexionBD.cerrar(cn);
+            ConexionBD.cerrar(con);
         }
     }
 
     public boolean actualizar(Empleado emp) {
 
-        String sqlPersona = """
-            UPDATE Persona SET
-                tipoDocumento = ?,
-                nroDocumento = ?,
-                nombre = ?,
-                apPaterno = ?,
-                apMaterno = ?,
-                fechaNacimiento = ?,
-                sexo = ?,
-                telefono = ?,
-                correo = ?,
-                direccion = ?,
-                estado = ?
-            WHERE idPersona = ?
-        """;
-
-        String sqlEmpleado = """
-            UPDATE Empleado SET
-                codigoEmpleado = ?,
-                fechaIngreso = ?,
-                cargo = ?,
-                sueldo = ?,
-                idJefe = ?
-            WHERE idPersona = ?
-        """;
-
-        Connection cn = null;
+        Connection con = null;
 
         try {
-            cn = ConexionBD.conectar();
-            cn.setAutoCommit(false);
+            con = ConexionBD.conectar();
+            con.setAutoCommit(false);
 
-            PreparedStatement psPersona = cn.prepareStatement(sqlPersona);
+            PreparedStatement sqlPersona = con.prepareStatement(
+                "UPDATE Persona SET "
+              + "tipoDocumento = ?, "
+              + "nroDocumento = ?, "
+              + "nombre = ?, "
+              + "apPaterno = ?, "
+              + "apMaterno = ?, "
+              + "fechaNacimiento = ?, "
+              + "sexo = ?, "
+              + "telefono = ?, "
+              + "correo = ?, "
+              + "direccion = ?, "
+              + "estado = ? "
+              + "WHERE idPersona = ?"
+            );
 
-            psPersona.setString(1, emp.getTipoDocumento());
-            psPersona.setString(2, emp.getNroDocumento());
-            psPersona.setString(3, emp.getNombre());
-            psPersona.setString(4, emp.getApPaterno());
-            psPersona.setString(5, emp.getApMaterno());
+            sqlPersona.setString(1, emp.getTipoDocumento());
+            sqlPersona.setString(2, emp.getNroDocumento());
+            sqlPersona.setString(3, emp.getNombre());
+            sqlPersona.setString(4, emp.getApPaterno());
+            sqlPersona.setString(5, emp.getApMaterno());
 
             if (emp.getFechaNacimiento() != null) {
-                psPersona.setDate(6, new java.sql.Date(emp.getFechaNacimiento().getTime()));
+                sqlPersona.setDate(6, new java.sql.Date(emp.getFechaNacimiento().getTime()));
             } else {
-                psPersona.setNull(6, Types.DATE);
+                sqlPersona.setNull(6, Types.DATE);
             }
 
-            psPersona.setString(7, emp.getSexo());
-            psPersona.setString(8, emp.getTelefono());
-            psPersona.setString(9, emp.getCorreo());
-            psPersona.setString(10, emp.getDireccion());
-            psPersona.setBoolean(11, emp.isEstado());
-            psPersona.setInt(12, emp.getIdPersona());
+            sqlPersona.setString(7, emp.getSexo());
+            sqlPersona.setString(8, emp.getTelefono());
+            sqlPersona.setString(9, emp.getCorreo());
+            sqlPersona.setString(10, emp.getDireccion());
+            sqlPersona.setBoolean(11, emp.isEstado());
+            sqlPersona.setInt(12, emp.getIdPersona());
 
-            psPersona.executeUpdate();
+            int resPersona = sqlPersona.executeUpdate();
 
-            PreparedStatement psEmpleado = cn.prepareStatement(sqlEmpleado);
+            PreparedStatement sqlEmpleado = con.prepareStatement(
+                "UPDATE Empleado SET "
+              + "codigoEmpleado = ?, "
+              + "fechaIngreso = ?, "
+              + "cargo = ?, "
+              + "sueldo = ?, "
+              + "idJefe = ? "
+              + "WHERE idPersona = ?"
+            );
 
-            psEmpleado.setString(1, emp.getCodigoEmpleado());
+            sqlEmpleado.setString(1, emp.getCodigoEmpleado());
 
             if (emp.getFechaIngreso() != null) {
-                psEmpleado.setDate(2, new java.sql.Date(emp.getFechaIngreso().getTime()));
+                sqlEmpleado.setDate(2, new java.sql.Date(emp.getFechaIngreso().getTime()));
             } else {
-                psEmpleado.setNull(2, Types.DATE);
+                sqlEmpleado.setNull(2, Types.DATE);
             }
 
-            psEmpleado.setString(3, emp.getCargo());
-            psEmpleado.setDouble(4, emp.getSueldo());
+            sqlEmpleado.setString(3, emp.getCargo());
+            sqlEmpleado.setDouble(4, emp.getSueldo());
 
             if (emp.getJefe() != null) {
-                psEmpleado.setInt(5, emp.getJefe().getIdPersona());
+                sqlEmpleado.setInt(5, emp.getJefe().getIdPersona());
             } else {
-                psEmpleado.setNull(5, Types.INTEGER);
+                sqlEmpleado.setNull(5, Types.INTEGER);
             }
 
-            psEmpleado.setInt(6, emp.getIdPersona());
+            sqlEmpleado.setInt(6, emp.getIdPersona());
 
-            psEmpleado.executeUpdate();
+            int resEmpleado = sqlEmpleado.executeUpdate();
 
-            cn.commit();
-            return true;
+            sqlPersona.close();
+            sqlEmpleado.close();
+
+            if (resPersona > 0 && resEmpleado > 0) {
+                con.commit();
+                return true;
+            } else {
+                con.rollback();
+                return false;
+            }
 
         } catch (SQLException e) {
+
             try {
-                if (cn != null) {
-                    cn.rollback();
+                if (con != null) {
+                    con.rollback();
                 }
             } catch (SQLException ex) {
-                System.out.println("Error rollback: " + ex.getMessage());
+                System.out.println("Error rollback empleado: " + ex.getMessage());
             }
+
             System.out.println("Error actualizar empleado: " + e.getMessage());
             return false;
+
         } finally {
-            ConexionBD.cerrar(cn);
+            ConexionBD.cerrar(con);
         }
     }
 
     public boolean eliminar(int idPersona) {
-        String sqlEmpleado = "DELETE FROM Empleado WHERE idPersona = ?";
-        String sqlPersona = "DELETE FROM Persona WHERE idPersona = ?";
-
         Connection cn = null;
 
         try {
+    
+            if (tieneRelacionesAsociadas(idPersona)) {
+                return desactivar(idPersona);
+            }
+
             cn = ConexionBD.conectar();
             cn.setAutoCommit(false);
 
-            PreparedStatement psEmpleado = cn.prepareStatement(sqlEmpleado);
+            PreparedStatement psEmpleado = cn.prepareStatement(
+                    "DELETE FROM Empleado WHERE idPersona = ?"
+            );
+
             psEmpleado.setInt(1, idPersona);
-            psEmpleado.executeUpdate();
 
-            PreparedStatement psPersona = cn.prepareStatement(sqlPersona);
+            int resEmpleado = psEmpleado.executeUpdate();
+
+            PreparedStatement psPersona = cn.prepareStatement(
+                    "DELETE FROM Persona WHERE idPersona = ?"
+            );
+
             psPersona.setInt(1, idPersona);
-            psPersona.executeUpdate();
 
-            cn.commit();
-            return true;
-        } catch (SQLException e) {
+            int resPersona = psPersona.executeUpdate();
 
-            try {
-                if (cn != null) {
-                    cn.rollback();
-                }
-            } catch (SQLException ex) {
-                System.out.println("Error rollback: " + ex.getMessage());
+            psEmpleado.close();
+            psPersona.close();
+
+            if (resEmpleado > 0 && resPersona > 0) {
+                cn.commit();
+                return true;
+            } else {
+                cn.rollback();
+                return false;
             }
-            System.out.println("Error eliminar empleado: " + e.getMessage());
-            return false;
-        } finally {
+
+            } catch (SQLException e) {
+
+                hacerRollback(cn);
+                System.out.println("Error eliminar empleado: " + e.getMessage());
+                return false;
+            } finally {
+
             ConexionBD.cerrar(cn);
+        }
+    }
+    
+    public boolean activar(int idPersona) {
+        try {
+            Connection cn = ConexionBD.conectar();
+
+            PreparedStatement ps = cn.prepareStatement(
+                "UPDATE Persona SET estado = 1 WHERE idPersona = ?"
+            );
+
+            ps.setInt(1, idPersona);
+
+            int res = ps.executeUpdate();
+
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+            return res > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Error activar empleado: " + e.getMessage());
+            return false;
         }
     }
 
     public Empleado buscarPorDocumento(String nroDocumento) {
-        String sql = """
-            SELECT 
-                p.idPersona,
-                p.tipoDocumento,
-                p.nroDocumento,
-                p.nombre,
-                p.apPaterno,
-                p.apMaterno,
-                p.fechaNacimiento,
-                p.sexo,
-                p.telefono,
-                p.correo,
-                p.direccion,
-                p.estado,
-                e.codigoEmpleado,
-                e.fechaIngreso,
-                e.cargo,
-                e.sueldo
-            FROM Persona p
-            INNER JOIN Empleado e ON p.idPersona = e.idPersona
-            WHERE p.nroDocumento = ?
-        """;
+
+        Empleado emp = null;
 
         try {
-            Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
-            ps.setString(1, nroDocumento);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                Empleado emp = new Empleado();
+            Connection con = ConexionBD.conectar();
 
-                emp.setIdPersona(rs.getInt("idPersona"));
-                emp.setTipoDocumento(rs.getString("tipoDocumento"));
-                emp.setNroDocumento(rs.getString("nroDocumento"));
-                emp.setNombre(rs.getString("nombre"));
-                emp.setApPaterno(rs.getString("apPaterno"));
-                emp.setApMaterno(rs.getString("apMaterno"));
-                emp.setFechaNacimiento(rs.getDate("fechaNacimiento"));
-                emp.setSexo(rs.getString("sexo"));
-                emp.setTelefono(rs.getString("telefono"));
-                emp.setCorreo(rs.getString("correo"));
-                emp.setDireccion(rs.getString("direccion"));
-                emp.setEstado(rs.getBoolean("estado"));
-                emp.setCodigoEmpleado(rs.getString("codigoEmpleado"));
-                emp.setFechaIngreso(rs.getDate("fechaIngreso"));
-                emp.setCargo(rs.getString("cargo"));
-                emp.setSueldo(rs.getDouble("sueldo"));
+            PreparedStatement sql = con.prepareStatement(
+                "SELECT "
+              + "p.idPersona, p.tipoDocumento, p.nroDocumento, p.nombre, "
+              + "p.apPaterno, p.apMaterno, p.fechaNacimiento, p.sexo, "
+              + "p.telefono, p.correo, p.direccion, p.estado, "
+              + "e.codigoEmpleado, e.fechaIngreso, e.cargo, e.sueldo "
+              + "FROM Persona p "
+              + "INNER JOIN Empleado e ON p.idPersona = e.idPersona "
+              + "WHERE p.nroDocumento = ?"
+            );
 
-                return emp;
+            sql.setString(1, nroDocumento);
+
+            ResultSet res = sql.executeQuery();
+
+            if (res.next()) {
+                emp = new Empleado();
+
+                emp.setIdPersona(res.getInt("idPersona"));
+                emp.setTipoDocumento(res.getString("tipoDocumento"));
+                emp.setNroDocumento(res.getString("nroDocumento"));
+                emp.setNombre(res.getString("nombre"));
+                emp.setApPaterno(res.getString("apPaterno"));
+                emp.setApMaterno(res.getString("apMaterno"));
+                emp.setFechaNacimiento(res.getDate("fechaNacimiento"));
+                emp.setSexo(res.getString("sexo"));
+                emp.setTelefono(res.getString("telefono"));
+                emp.setCorreo(res.getString("correo"));
+                emp.setDireccion(res.getString("direccion"));
+                emp.setEstado(res.getBoolean("estado"));
+                emp.setCodigoEmpleado(res.getString("codigoEmpleado"));
+                emp.setFechaIngreso(res.getDate("fechaIngreso"));
+                emp.setCargo(res.getString("cargo"));
+                emp.setSueldo(res.getDouble("sueldo"));
             }
+
+            res.close();
+            sql.close();
+            ConexionBD.cerrar(con);
 
         } catch (SQLException e) {
             System.out.println("Error buscar empleado: " + e.getMessage());
         }
 
-        return null;
+        return emp;
+    }
+    
+    public boolean tieneRelacionesAsociadas(int idPersona) {
+        try {
+            Connection cn = ConexionBD.conectar();
+
+            String sql =
+                    "SELECT ("
+                    + " (SELECT COUNT(*) FROM Usuario u "
+                    + "   INNER JOIN Empleado e ON u.idEmpleado = e.idEmpleado "
+                    + "   WHERE e.idPersona = ?) + "
+
+                    + " (SELECT COUNT(*) FROM Venta v "
+                    + "   INNER JOIN Empleado e ON v.idEmpleado = e.idEmpleado "
+                    + "   WHERE e.idPersona = ?) + "
+
+                    + " (SELECT COUNT(*) FROM Compra c "
+                    + "   INNER JOIN Empleado e ON c.idEmpleado = e.idEmpleado "
+                    + "   WHERE e.idPersona = ?) + "
+
+                    + " (SELECT COUNT(*) FROM Asistencia a "
+                    + "   INNER JOIN Empleado e ON a.idEmpleado = e.idEmpleado "
+                    + "   WHERE e.idPersona = ?)"
+                    + ") AS total";
+
+            PreparedStatement ps = cn.prepareStatement(sql);
+
+            ps.setInt(1, idPersona);
+            ps.setInt(2, idPersona);
+            ps.setInt(3, idPersona);
+            ps.setInt(4, idPersona);
+
+            ResultSet rs = ps.executeQuery();
+
+            boolean tiene = false;
+
+            if (rs.next()) {
+                tiene = rs.getInt("total") > 0;
+            }
+
+            rs.close();
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+            return tiene;
+
+        } catch (SQLException e) {
+
+            System.out.println("Error verificar relaciones del empleado: " + e.getMessage());
+            return true;
+        }
+    }
+    
+    public boolean desactivar(int idPersona) {
+        try {
+            Connection cn = ConexionBD.conectar();
+            PreparedStatement ps = cn.prepareStatement(
+                "UPDATE Persona SET estado = 0 WHERE idPersona = ?"
+            );
+
+            ps.setInt(1, idPersona);
+
+            int res = ps.executeUpdate();
+
+            ps.close();
+            ConexionBD.cerrar(cn);
+
+            return res > 0;
+
+        } catch (SQLException e) {
+
+            System.out.println("Error desactivar empleado: " + e.getMessage());
+            return false;
+
+        }
     }
 
     public List<Empleado> listar() {
 
         List<Empleado> lista = new ArrayList<>();
 
-        String sql = """
-            SELECT 
-                p.idPersona,
-                p.tipoDocumento,
-                p.nroDocumento,
-                p.nombre,
-                p.apPaterno,
-                p.apMaterno,
-                p.fechaNacimiento,
-                p.sexo,
-                p.telefono,
-                p.correo,
-                p.direccion,
-                p.estado,
-                e.codigoEmpleado,
-                e.fechaIngreso,
-                e.cargo,
-                e.sueldo
-            FROM Persona p
-            INNER JOIN Empleado e ON p.idPersona = e.idPersona
-            ORDER BY p.idPersona DESC
-        """;
-
         try {
-            Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
+            Connection con = ConexionBD.conectar();
+
+            PreparedStatement sql = con.prepareStatement(
+                "SELECT "
+              + "p.idPersona, p.tipoDocumento, p.nroDocumento, p.nombre, "
+              + "p.apPaterno, p.apMaterno, p.fechaNacimiento, p.sexo, "
+              + "p.telefono, p.correo, p.direccion, p.estado, "
+              + "e.codigoEmpleado, e.fechaIngreso, e.cargo, e.sueldo "
+              + "FROM Persona p "
+              + "INNER JOIN Empleado e ON p.idPersona = e.idPersona "
+              + "ORDER BY p.idPersona DESC"
+            );
+
+            ResultSet res = sql.executeQuery();
+
+            while (res.next()) {
                 Empleado emp = new Empleado();
-                emp.setIdPersona(rs.getInt("idPersona"));
-                emp.setTipoDocumento(rs.getString("tipoDocumento"));
-                emp.setNroDocumento(rs.getString("nroDocumento"));
-                emp.setNombre(rs.getString("nombre"));
-                emp.setApPaterno(rs.getString("apPaterno"));
-                emp.setApMaterno(rs.getString("apMaterno"));
-                emp.setFechaNacimiento(rs.getDate("fechaNacimiento"));
-                emp.setSexo(rs.getString("sexo"));
-                emp.setTelefono(rs.getString("telefono"));
-                emp.setCorreo(rs.getString("correo"));
-                emp.setDireccion(rs.getString("direccion"));
-                emp.setEstado(rs.getBoolean("estado"));
-                emp.setCodigoEmpleado(rs.getString("codigoEmpleado"));
-                emp.setFechaIngreso(rs.getDate("fechaIngreso"));
-                emp.setCargo(rs.getString("cargo"));
-                emp.setSueldo(rs.getDouble("sueldo"));
+
+                emp.setIdPersona(res.getInt("idPersona"));
+                emp.setTipoDocumento(res.getString("tipoDocumento"));
+                emp.setNroDocumento(res.getString("nroDocumento"));
+                emp.setNombre(res.getString("nombre"));
+                emp.setApPaterno(res.getString("apPaterno"));
+                emp.setApMaterno(res.getString("apMaterno"));
+                emp.setFechaNacimiento(res.getDate("fechaNacimiento"));
+                emp.setSexo(res.getString("sexo"));
+                emp.setTelefono(res.getString("telefono"));
+                emp.setCorreo(res.getString("correo"));
+                emp.setDireccion(res.getString("direccion"));
+                emp.setEstado(res.getBoolean("estado"));
+                emp.setCodigoEmpleado(res.getString("codigoEmpleado"));
+                emp.setFechaIngreso(res.getDate("fechaIngreso"));
+                emp.setCargo(res.getString("cargo"));
+                emp.setSueldo(res.getDouble("sueldo"));
+
                 lista.add(emp);
             }
+
+            res.close();
+            sql.close();
+            ConexionBD.cerrar(con);
+
         } catch (SQLException e) {
             System.out.println("Error listar empleados: " + e.getMessage());
         }
+
+        return lista;
+    }
+    
+    public List<Empleado> listarActivos() {
+        List<Empleado> lista = new ArrayList<>();
+
+        try {
+            Connection con = ConexionBD.conectar();
+
+            PreparedStatement sql = con.prepareStatement(
+                "SELECT "
+              + "p.idPersona, p.tipoDocumento, p.nroDocumento, p.nombre, "
+              + "p.apPaterno, p.apMaterno, p.fechaNacimiento, p.sexo, "
+              + "p.telefono, p.correo, p.direccion, p.estado, "
+              + "e.codigoEmpleado, e.fechaIngreso, e.cargo, e.sueldo "
+              + "FROM Persona p "
+              + "INNER JOIN Empleado e ON p.idPersona = e.idPersona "
+              + "WHERE p.estado = 1 "
+              + "ORDER BY p.idPersona DESC"
+            );
+
+            ResultSet res = sql.executeQuery();
+
+            while (res.next()) {
+                Empleado emp = new Empleado();
+    
+                emp.setIdPersona(res.getInt("idPersona"));
+                emp.setTipoDocumento(res.getString("tipoDocumento"));
+                emp.setNroDocumento(res.getString("nroDocumento"));
+                emp.setNombre(res.getString("nombre"));
+                emp.setApPaterno(res.getString("apPaterno"));
+                emp.setApMaterno(res.getString("apMaterno"));
+                emp.setFechaNacimiento(res.getDate("fechaNacimiento"));
+                emp.setSexo(res.getString("sexo"));
+                emp.setTelefono(res.getString("telefono"));
+                emp.setCorreo(res.getString("correo"));
+                emp.setDireccion(res.getString("direccion"));
+                emp.setEstado(res.getBoolean("estado"));
+                emp.setCodigoEmpleado(res.getString("codigoEmpleado"));
+                emp.setFechaIngreso(res.getDate("fechaIngreso"));
+                emp.setCargo(res.getString("cargo"));
+                emp.setSueldo(res.getDouble("sueldo"));
+
+                lista.add(emp);
+            }
+
+            res.close();
+            sql.close();
+            ConexionBD.cerrar(con);
+
+        } catch (SQLException e) {
+            System.out.println("Error listar empleados activos: " + e.getMessage());
+        }
+
         return lista;
     }
 
     public boolean existeDocumento(String nroDocumento) {
-        String sql = "SELECT COUNT(*) FROM Persona WHERE nroDocumento = ?";
+
         try {
-            Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
-            ps.setString(1, nroDocumento);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return rs.getInt(1) > 0;
+            Connection con = ConexionBD.conectar();
+
+            PreparedStatement sql = con.prepareStatement(
+                "SELECT COUNT(*) FROM Persona WHERE nroDocumento = ?"
+            );
+
+            sql.setString(1, nroDocumento);
+
+            ResultSet res = sql.executeQuery();
+
+            if (res.next()) {
+                boolean existe = res.getInt(1) > 0;
+
+                res.close();
+                sql.close();
+                ConexionBD.cerrar(con);
+
+                return existe;
             }
+
+            res.close();
+            sql.close();
+            ConexionBD.cerrar(con);
+
         } catch (SQLException e) {
             System.out.println("Error verificar documento: " + e.getMessage());
         }
-        return false;    }
+
+        return false;
+    }
 
     public boolean existeCodigo(String codigoEmpleado) {
-        String sql = "SELECT COUNT(*) FROM Empleado WHERE codigoEmpleado = ?";
+
         try {
-            Connection cn = ConexionBD.conectar();
-            PreparedStatement ps = cn.prepareStatement(sql);
-            ps.setString(1, codigoEmpleado);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) {
-                return rs.getInt(1) > 0;
+            Connection con = ConexionBD.conectar();
+
+            PreparedStatement sql = con.prepareStatement(
+                "SELECT COUNT(*) FROM Empleado WHERE codigoEmpleado = ?"
+            );
+
+            sql.setString(1, codigoEmpleado);
+
+            ResultSet res = sql.executeQuery();
+
+            if (res.next()) {
+                boolean existe = res.getInt(1) > 0;
+
+                res.close();
+                sql.close();
+                ConexionBD.cerrar(con);
+
+                return existe;
             }
+
+            res.close();
+            sql.close();
+            ConexionBD.cerrar(con);
+
         } catch (SQLException e) {
             System.out.println("Error verificar código empleado: " + e.getMessage());
         }
+
         return false;
+    }
+    
+        private void hacerRollback(Connection cn) {
+        try {
+            if (cn != null) {
+                cn.rollback();
+            }
+        } catch (SQLException e) {
+            System.out.println("Error rollback empleado: " + e.getMessage());
+        }
     }
 }

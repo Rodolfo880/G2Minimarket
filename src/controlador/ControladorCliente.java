@@ -52,10 +52,6 @@ public class ControladorCliente {
         return clienteDAO.buscarPorDocumento(nroDocumento.trim());
     }
 
-    public List<Cliente> listarClientes() {
-        return clienteDAO.listar();
-    }
-
     public boolean existeDocumento(String nroDocumento) {
         if (nroDocumento == null || nroDocumento.trim().isEmpty()) {
             return false;
@@ -76,7 +72,22 @@ public class ControladorCliente {
         if (idPersona <= 0) {
             return false;
         }
-
         return clienteDAO.desactivar(idPersona);
+    }
+    
+    public boolean activarCliente(int idPersona){
+        return clienteDAO.activar(idPersona);
+    }
+
+    public List<Cliente> listarClientesActivos(){
+        return clienteDAO.listarActivos();
+    }
+
+    public List<Cliente> listarTodosLosClientes(){
+        return clienteDAO.listar();
+    }
+    
+    public List<Cliente> listarClientes() {
+        return clienteDAO.listarActivos();
     }
 }

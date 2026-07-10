@@ -15,6 +15,7 @@ public class Compra {
     private int idCompra;
     private Date fecha;
     private double total;
+    private String estado = "ACTIVA";
 
     // Relaciones
     private Proveedor proveedor;
@@ -86,6 +87,14 @@ public class Compra {
 
     public void setDetallesCompra(ArrayList<DetalleCompra> detallesCompra) {
         this.detallesCompra = detallesCompra;
+    }
+    
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
     }
 
     //metodos

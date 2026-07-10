@@ -21,7 +21,6 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JInternalFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -439,8 +438,14 @@ public class FrmCompra extends JInternalFrame{
 
     private void buscar() {
         try {
+            if (txtIdCompra.getText().trim().isEmpty()) {
+                Mensajes.advertencia(this, "Ingrese el ID de la compra para buscar.");
+                txtIdCompra.requestFocus();
+                return;
+            }
+
             int idCompra = Integer.parseInt(txtIdCompra.getText().trim());
-    
+
             Compra compra = controlador.buscarCompra(idCompra);
 
             if (compra != null) {
@@ -452,7 +457,9 @@ public class FrmCompra extends JInternalFrame{
                 }
 
                 if (compra.getEmpleado() != null) {
-                    cboEmpleado.setSelectedItem(compra.getEmpleado().getNombre());
+                    cboEmpleado.setSelectedItem(
+                        compra.getEmpleado().getNombre() + " " + compra.getEmpleado().getApPaterno()
+                    );
                 }
 
                 modeloTabla.setRowCount(0);
@@ -466,12 +473,17 @@ public class FrmCompra extends JInternalFrame{
                     });
                 }
 
+                btnRegistrarCompra.setEnabled(false);
+                btnAgregarDetalle.setEnabled(false);
+                btnQuitarDetalle.setEnabled(false);
+                txtIdCompra.setEditable(false);
+
             } else {
-                JOptionPane.showMessageDialog(this, "Compra no encontrada");
+                Mensajes.advertencia(this, "Compra no encontrada.");
             }
-    
+
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Ingrese un ID válido");
+            Mensajes.advertencia(this, "Ingrese un ID válido.");
         }
     }
 
@@ -578,7 +590,10 @@ public class FrmCompra extends JInternalFrame{
         modeloTabla.setRowCount(0);
 
         txtIdCompra.setEditable(true);
+
         btnRegistrarCompra.setEnabled(true);
+        btnAgregarDetalle.setEnabled(true);
+        btnQuitarDetalle.setEnabled(true);
 
         txtIdCompra.requestFocus();
     }

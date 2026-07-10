@@ -614,43 +614,43 @@ public class FrmVenta extends JInternalFrame{
     //validaciones
     private boolean validarDetalle() {
         if (cboProducto.getSelectedIndex() == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un producto");
+            Mensajes.advertencia(this, "Seleccione un producto");
             cboProducto.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtCantidad.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese la cantidad");
+            Mensajes.advertencia(this, "Ingrese la cantidad");
             txtCantidad.requestFocus();
             return false;
         }
 
         if (!Validaciones.enteroValido(txtCantidad.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "La cantidad debe ser numérica");
+            Mensajes.advertencia(this, "La cantidad debe ser numérica");
             txtCantidad.requestFocus();
             return false;
         }
 
         if (Integer.parseInt(txtCantidad.getText().trim()) <= 0) {
-            JOptionPane.showMessageDialog(this, "La cantidad debe ser mayor que cero");
+            Mensajes.advertencia(this, "La cantidad debe ser mayor que cero");
             txtCantidad.requestFocus();
             return false;
         }
 
         if (Validaciones.estaVacio(txtPrecioUnitario.getText())) {
-            JOptionPane.showMessageDialog(this, "Ingrese el precio unitario");
+            Mensajes.advertencia(this, "Ingrese el precio unitario");
             txtPrecioUnitario.requestFocus();
             return false;
         }
 
         if (!Validaciones.decimalValido(txtPrecioUnitario.getText().trim())) {
-            JOptionPane.showMessageDialog(this, "El precio debe ser numérico");
+            Mensajes.advertencia(this, "El precio debe ser numérico");
             txtPrecioUnitario.requestFocus();
             return false;
         }
 
         if (Double.parseDouble(txtPrecioUnitario.getText().trim()) <= 0) {
-            JOptionPane.showMessageDialog(this, "El precio debe ser mayor que cero");
+            Mensajes.advertencia(this, "El precio debe ser mayor que cero");
             txtPrecioUnitario.requestFocus();
             return false;
         }
@@ -660,7 +660,7 @@ public class FrmVenta extends JInternalFrame{
         if (producto != null &&
             Integer.parseInt(txtCantidad.getText().trim()) > producto.getStock()) {
 
-            JOptionPane.showMessageDialog(this,
+            Mensajes.advertencia(this,
            "Stock insuficiente.\nStock disponible: " + producto.getStock());
 
             txtCantidad.requestFocus();
@@ -682,19 +682,19 @@ public class FrmVenta extends JInternalFrame{
     private boolean validarVenta() {
 
         if (cboCliente.getSelectedIndex() == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un cliente");
+            Mensajes.advertencia(this, "Seleccione un cliente");
             cboCliente.requestFocus();
             return false;
         }
 
         if (cboEmpleado.getSelectedIndex() == -1) {
-            JOptionPane.showMessageDialog(this, "Seleccione un empleado");
+            Mensajes.advertencia(this, "Seleccione un empleado");
             cboEmpleado.requestFocus();
             return false;
         }
 
         if (ventaActual.getDetallesVenta().isEmpty()) {
-            JOptionPane.showMessageDialog(this,
+            Mensajes.advertencia(this,
             "Debe agregar al menos un producto a la venta");
             return false;
         }
